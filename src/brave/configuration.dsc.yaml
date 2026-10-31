@@ -219,6 +219,19 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
+    # settings - autofill and passwords - email aliases
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: brave disable password manager
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: EmailAliasesEnabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
     # settings - autofill and passwords - payment
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
