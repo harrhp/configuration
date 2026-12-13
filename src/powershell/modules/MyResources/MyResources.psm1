@@ -1,15 +1,10 @@
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true
 Set-StrictMode -Version Latest
 
 enum Ensure {
   Absent
   Present
-}
-
-function TryFail() {
-  if ($LASTEXITCODE -ne 0) {
-    throw "last command failed with $LASTEXITCODE";
-  }
 }
 
 [DSCResource()]
@@ -290,7 +285,6 @@ class WindowsDriver {
 
     $originalName = Split-Path -Path $this.Inf -Leaf;
     $output = pnputil.exe /enum-drivers /class Printer;
-    TryFail;
     $windowsDriver = [regex]::Matches($output, "Published Name:\s*(.*?)\s+.*?Original Name:\s*(.*?)\s+.*?Driver Version:\s*.*? (.*?)\s")
     | ForEach-Object {
       @{
@@ -335,11 +329,9 @@ class WindowsDriver {
         }
 
         pnputil.exe /a $infPath;
-        TryFail;
       }
       else {
         pnputil.exe /d $state.DriverName /f;
-        TryFail;
       }
     }
   }
@@ -543,7 +535,6 @@ class WslDistro {
           Start-BitsTransfer -Source $this.File -Destination $distroSourceFile;
           New-Item -ItemType Directory -Path $this.InstallLocation -Force;
           wsl --import $this.Distro (Resolve-Path $this.InstallLocation) $distroSourceFile
-          TryFail;
           $result = wsl -d $this.Distro -u root cloud-init status --wait;
           if ($result -notmatch "status: done") {
             throw "cloud init failed";
@@ -555,7 +546,6 @@ class WslDistro {
       }
       else {
         wsl --unregister $this.Distro;
-        TryFail;
       }
     }
   }

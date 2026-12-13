@@ -1,23 +1,41 @@
 $ErrorActionPreference = "Stop";
+$PSNativeCommandUseErrorActionPreference = $true;
 
-Set-ExecutionPolicy -ExecutionPolicy Unrestricted -Scope Process -Force
+function Invoke-NativeCommand {
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory, Position = 0)]
+    [scriptblock] $Command,
 
-function TryFail {
-  if ($LASTEXITCODE -ne 0) {
-    throw "last command failed with $LASTEXITCODE";
+    [int[]] $AllowedExitCodes = @(0)
+  )
+
+  $previousPreference = $PSNativeCommandUseErrorActionPreference
+  try {
+    $PSNativeCommandUseErrorActionPreference = $false
+    & $Command
+    $exitCode = $LASTEXITCODE
+  }
+  finally {
+    $PSNativeCommandUseErrorActionPreference = $previousPreference
+  }
+
+  if ($exitCode -notin $AllowedExitCodes) {
+    throw "Native command returned exit code $exitCode; allowed codes: $($AllowedExitCodes -join ', ')."
   }
 }
+
+Set-ExecutionPolicy -ExecutionPolicy Unrestricted -Scope Process -Force
 
 $gitDirPath = Join-Path $HOME "git";
 $repoDirPath = Join-Path $gitDirPath "configuration";
 
 if (Get-Command git -ErrorAction SilentlyContinue) {
   New-Item -Path $repoDirPath -ItemType Directory -Force;
-  git -C $repoDirPath init;
-  git -C $repoDirPath remote add origin https://github.com/harrhp/configuration.git;
-  git -C $repoDirPath fetch origin main;
-  git -C $repoDirPath reset origin/main --hard;
-  TryFail;
+  Invoke-NativeCommand { git -C $repoDirPath init };
+  Invoke-NativeCommand { git -C $repoDirPath remote add origin https://github.com/harrhp/configuration.git } -AllowedExitCodes 3;
+  Invoke-NativeCommand { git -C $repoDirPath fetch origin main };
+  Invoke-NativeCommand { git -C $repoDirPath reset origin/main --hard };
 }
 else {
   $repoZipUrl = "https://api.github.com/repos/harrhp/configuration/zipball/HEAD";
@@ -33,7 +51,7 @@ else {
   Expand-Archive -Path $tempZipPath -DestinationPath $tempDirPath;
 
   $repoTempDirPath = Join-Path $tempDirPath * -Resolve;
-  Robocopy.exe $repoTempDirPath $repoDirPath /MIR;
+  Invoke-NativeCommand { Robocopy.exe $repoTempDirPath $repoDirPath /MIR } -AllowedExitCodes (0..7);
   Remove-Item -Path $tempZipPath, $tempDirPath -Recurse -Force;
 }
 

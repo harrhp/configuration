@@ -2,6 +2,8 @@ $ErrorActionPreference = "Stop";
 $PSNativeCommandUseErrorActionPreference = $true;
 Set-StrictMode -Version Latest;
 
+Import-Module (Join-Path $PSScriptRoot "../utils" -Resolve) -Force;
+
 enum Device {
   Desktop = 1
   Desktop2
