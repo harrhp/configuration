@@ -6,12 +6,12 @@ env:
     persist: true
     if: match .OS "windows"
   - name: WSLENV
-    value: GIT_SSH/p
+    value: GIT_SSH/up:USERPROFILE/up
     persist: true
     if: match .OS "windows"
   - name: BROWSER
-    value: wslview
-    if: hasCommand "wslview"
+    value: explorer.exe
+    if: and  (match .OS "linux") (ne .Env.WSL_DISTRO_NAME "")
 script:
   - value: |
       oh-my-posh init --config $env:OHMYPOSH_CONFIG pwsh | Invoke-Expression
@@ -24,18 +24,14 @@ script:
   - value: |
       Remove-Alias -Name echo -ErrorAction SilentlyContinue;
     if: and (match .OS "linux") (match .Shell "pwsh")
-  - value: |
-      if ($env:WSL_DISTRO_NAME) {
-        $wdevPath = Resolve-Path /mnt/c/Users/*/dev/;
-        if($wdevPath) {
-          New-Item -Path ~/wdev -Value $wdevPath -ItemType SymbolicLink -Force | Out-Null;
-        }
-      }
-    if: and (match .OS "linux") (match .Shell "pwsh")
 path:
   - value: |
-      {{ .Home }}{{ if eq .OS "windows" }}\{{ else }}/{{ end }}bin
+      {{ .Home }}/bin
     persist: true
+link:
+  - name: "{{ .Home }}/wdev"
+    target: '{{ env "USERPROFILE" }}/dev'
+    if: and (match .OS "linux") (match .Shell "pwsh") (ne .Env.WSL_DISTRO_NAME "") (ne .Env.USERPROFILE "")
 alias:
   # command
   - name: g
@@ -257,53 +253,6 @@ alias:
         git switch "$db";
         git merge upstream/"$db";
         git push origin "$db";
-      };
-      f
-    type: git
-  - name: x
-    value: "update-index --chmod=+x"
-    type: git
-  - name: stpl
-    value: >
-      !f() {
-        set -e;
-        remote=${1:?remote must be set};
-        prefix=${2:-$remote};
-        branch=$(git branch --show-current);
-        git subtree pull --prefix "$prefix" "$remote" "$branch" --squash;
-      };
-      f
-    type: git
-  - name: stp
-    value: >
-      !f() {
-        set -e;
-        remote=${1:?remote must be set};
-        prefix=${2:-$remote};
-        branch=$(git branch --show-current);
-        git subtree push --prefix "$prefix" "$remote" "$branch";
-      };
-      f
-    type: git
-  - name: stpf
-    value: >
-      !f() {
-        set -e;
-        remote=${1:?remote must be set};
-        prefix=${2:-$remote};
-        branch=$(git branch --show-current);
-        git push $remote "$(git subtree split --prefix $prefix $branch):$branch" --force-with-lease;
-      };
-      f
-    type: git
-  - name: stpf2
-    value: >
-      !f() {
-        set -e;
-        remote=${1:?remote must be set};
-        prefix=${2:-$remote};
-        branch=$(git branch --show-current);
-        git push $remote "$(git subtree split --prefix $prefix $branch):$branch" --force;
       };
       f
     type: git
