@@ -15,8 +15,24 @@ install_gitconfig() {
 
 install_pwsh_profile() {
   log "installing pwsh profile"
-  mkdir -p ~/.config/powershell/
-  cp ./files/Microsoft.PowerShell_profile.ps1 $_
+  pwsh_profile=$(pwsh -NoProfile -Command '$PROFILE')
+  pwsh_profile_dir=$(dirname $pwsh_profile)
+  mkdir -p $pwsh_profile_dir
+  ls -lA $pwsh_profile_dir
+
+
+  feature_profile="$pwsh_profile_dir/devcontainer-feature.ps1"
+  if [ -f /.dockerenv ] && [ -f $pwsh_profile ] && [ ! -f $feature_profile ]; then
+    log "saved existing profile $feature_profile"
+    mv $pwsh_profile $feature_profile
+  fi
+
+  cp ./files/Microsoft.PowerShell_profile.ps1 $pwsh_profile
+
+  if [ -f $feature_profile ]; then
+    log "add sourcing of existing profile"
+    echo ". $feature_profile" >> $pwsh_profile
+  fi
 }
 
 install_self_signed_ca() {
