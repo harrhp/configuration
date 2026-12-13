@@ -536,7 +536,7 @@ class WslDistro {
           New-Item -ItemType Directory -Path $this.InstallLocation -Force;
           wsl --import $this.Distro (Resolve-Path $this.InstallLocation) $distroSourceFile
           $result = wsl -d $this.Distro -u root cloud-init status --wait;
-          if ($result -notmatch "status: done") {
+          if ($result -notmatch "status: (done|disabled)") {
             throw "cloud init failed";
           }
         }

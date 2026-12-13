@@ -81,5 +81,5 @@ properties:
         Ensure: Present
         Distro: devbox
         InstallLocation: ~/dev/wsl/distro/devbox
-        File: https://cdimages.ubuntu.com/ubuntu-wsl/noble/daily-live/current/noble-wsl-amd64.wsl
+        File: https://cdimages.ubuntu.com/ubuntu-wsl/resolute/daily-live/current/resolute-wsl-amd64.wsl
   configurationVersion: 0.2.0
