@@ -84,6 +84,9 @@ write_files:
 
       [boot]
       systemd=true
+
+      [automount]
+      root=/
   - path: /home/devbox/.config/powershell/Microsoft.PowerShell_profile.ps1
     source:
       uri: https://raw.githubusercontent.com/harrhp/configuration/main/files/Microsoft.PowerShell_profile.ps1

@@ -117,4 +117,13 @@ properties:
       settings:
         id: Microsoft.OpenSSH.Preview
         source: winget
+    - resource: xPSDesiredStateConfiguration/xEnvironment
+      directives:
+        description: use windows ssh for git
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Name: GIT_SSH
+        Value: C:\Program Files\OpenSSH\ssh.exe
+        Target: Machine
   configurationVersion: 0.2.0
