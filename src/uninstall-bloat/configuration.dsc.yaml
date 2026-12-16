@@ -15,6 +15,13 @@ properties:
         id: Microsoft.DevHome
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
+        description: dev home
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        id: MSIX\Microsoft.Windows.DevHome_0.0.0.0_x64__8wekyb3d8bbwe
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      directives:
         description: news
         allowPrerelease: true
       settings:
@@ -258,4 +265,18 @@ properties:
       settings:
         Ensure: Absent
         Name: Microsoft.GetHelp
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      directives:
+        description: whatsapp
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        id: 9NKSQGP7F2NH
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      directives:
+        description: mobile devices
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        id: MSIX\MicrosoftWindows.CrossDevice_1.26102.73.0_x64__cw5n1h2txyewy
   configurationVersion: 0.2.0
