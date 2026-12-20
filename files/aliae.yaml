@@ -22,7 +22,6 @@ script:
 path:
   - value: |
       {{ .Home }}/bin
-    persist: true
 link:
   - name: "{{ .Home }}/wdev"
     target: '{{ env "USERPROFILE" }}/dev'

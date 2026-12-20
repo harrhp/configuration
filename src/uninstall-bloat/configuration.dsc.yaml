@@ -3,6 +3,13 @@ properties:
   resources:
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
+        description: mobile devices
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        id: Microsoft.Edge
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      directives:
         allowPrerelease: true
       settings:
         Ensure: Absent

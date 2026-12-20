@@ -76,18 +76,6 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: edge smart screen
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Edge
-        ValueName: SmartScreenEnabled
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
         description: phishing protection
         allowPrerelease: true
         securityContext: elevated
@@ -155,18 +143,6 @@ properties:
         Ensure: Present
         Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender
         ValueName: PUAProtection
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: PUA block download
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Edge
-        ValueName: SmartScreenPuaEnabled
         ValueData: 1
         ValueType: dword
         Force: true
