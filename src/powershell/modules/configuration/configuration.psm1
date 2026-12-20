@@ -21,7 +21,6 @@ enum Configuration {
   Sshd
   SelfSignedCert
   WindowsSettings
-  Edge
   Antivirus
   Printer
   UninstallBloat
@@ -31,7 +30,6 @@ enum Configuration {
   UacRequireCred
   Firewall
   Reconcile
-  LightsOut
   Desktop
   Desktop2
   Laptop
@@ -41,7 +39,14 @@ enum Configuration {
   Cleanup
 }
 
-function MakeLocalModulesAvailable {
+function PrepareWingetConfigure {
+  Start-Process -FilePath winget -ArgumentList "configure --enable" -WindowStyle Hidden -Wait;
+  do {
+    Invoke-NativeCommand { winget install --id "Microsoft.VCRedist.2015+.x64" -e -s winget --no-upgrade } -AllowedExitCodes (-1978335135, -1978335230);
+  } while ($LASTEXITCODE -eq -1978335230)
+}
+
+function FixWingetModules {
   param (
     [Parameter(Mandatory)]
     [string]
@@ -49,9 +54,9 @@ function MakeLocalModulesAvailable {
   )
 
   $wingetModulesPath = Join-Path $env:LOCALAPPDATA "Microsoft/WinGet/Configuration/Modules";
-  New-Item -Path $wingetModulesPath -ItemType Directory -Force;
-  $modules = ("FileContentDsc", "MyResources");
-  $modulePaths = $modules | ForEach-Object {
+  New-Item -Path $wingetModulesPath -ItemType Directory -Force | Out-Null;
+  $modulesToInstall = ("FileContentDsc", "MyResources");
+  $modulePaths = $modulesToInstall | ForEach-Object {
     [PSCustomObject]@{
       src  = Join-Path $localModulesPath $_ -Resolve
       dest = Join-Path $wingetModulesPath $_
@@ -59,7 +64,14 @@ function MakeLocalModulesAvailable {
   }
   Write-Host "copying local modules to winget modules path";
   $modulePaths | Format-Table src, dest -Wrap -AutoSize;
-  $modulePaths | ForEach-Object { $PSNativeCommandUseErrorActionPreference = $false; Robocopy.exe $_.src $_.dest /MIR; };
+  $modulePaths | ForEach-Object { Invoke-NativeCommand { Robocopy.exe $_.src $_.dest /MIR; } -AllowedExitCodes (0..7) } | Out-Null;
+
+  $modulesToRemove = ("Microsoft.WinGet.Client", "Microsoft.WinGet.DSC");
+  $modulesToRemove | ForEach-Object { Remove-Item -Path (Join-Path $wingetModulesPath $_) -Recurse -Force -ErrorAction SilentlyContinue };
+}
+
+function ClearWingetCachedModules {
+  Get-ChildItem  -Path (Join-Path $env:LOCALAPPDATA "Microsoft/WinGet/Configuration/Modules") | Remove-Item -Recurse -Force;
 }
 
 function Install {
@@ -76,10 +88,14 @@ function Install {
     $RepoRootPath = $PWD
   )
 
+  $PSNativeCommandUseErrorActionPreference = $false;
+
+  PrepareWingetConfigure;
+
   $homeBaseConfigurations = (
+    [Configuration]::Cleanup,
     [Configuration]::SelfSignedCert,
     [Configuration]::WindowsSettings,
-    [Configuration]::Edge,
     [Configuration]::Antivirus,
     [Configuration]::BasePackages,
     [Configuration]::Sshd,
@@ -110,7 +126,7 @@ function Install {
   else {
     $effectiveConfigurations = switch ($Device) {
       Desktop { $homeBaseConfigurations + [Configuration]::Desktop }
-      Desktop2 { $myDeviceConfigurations + ([Configuration]::Desktop2, [Configuration]::LightsOut) }
+      Desktop2 { $myDeviceConfigurations + ([Configuration]::Desktop2) }
       Laptop { $myDeviceConfigurations + [Configuration]::Laptop }
       Lenovo { $notMyDeviceConfigurations + [Configuration]::Lenovo }
       Vostro { $notMyDeviceConfigurations + [Configuration]::Vostro }
@@ -129,25 +145,10 @@ function Install {
   Write-Host "applying configuration from files";
   $configurationFiles | Write-Host;
 
+
   $localModulesPath = Join-Path $RepoRootPath "src/powershell/modules";
-
-  $psModulePath = $env:PSModulePath;
-  MakeLocalModulesAvailable $localModulesPath;
-
-  winget configure --enable;
-
-  $vcPackage = "Microsoft.VCRedist.2015+.x64";
-  winget list --id $vcPackage --exact | Out-Null
-  if ($LASTEXITCODE -ne 0) {
-    winget install --id $vcPackage -e  -s winget;
-  }
-
-  try {
-    $configurationFiles | ForEach-Object { winget configure --verbose --accept-configuration-agreements --file $_; };
-  }
-  finally {
-    $env:PSModulePath = $psModulePath;
-  }
+  FixWingetModules $localModulesPath;
+  $configurationFiles | ForEach-Object { winget configure --verbose --accept-configuration-agreements --file $_; };
 }
 
-Export-ModuleMember -Function Install;
+Export-ModuleMember -Function Install, ClearWingetCachedModules;

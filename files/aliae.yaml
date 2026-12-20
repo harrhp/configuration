@@ -14,7 +14,7 @@ script:
   - value: |
       oh-my-posh init --config $env:OHMYPOSH_CONFIG pwsh | Invoke-Expression
       Set-PSReadLineOption -BellStyle None -PredictionViewStyle ListView -EditMode Windows;
-      Remove-Alias -Name h -ErrorAction SilentlyContinue;
+      Remove-Alias -Name h, ls -ErrorAction SilentlyContinue;
     if: match .Shell "pwsh"
   - value: |
       Remove-Alias -Name echo -ErrorAction SilentlyContinue;
@@ -31,14 +31,6 @@ alias:
   - name: g
     value: git
     type: command
-  - name: grep
-    value: Select-String
-    type: command
-    if: and (match .OS "windows") (match .Shell "pwsh")
-  - name: wssh
-    value: ssh.exe
-    type: command
-    if: and (match .OS "linux") (ne .Env.WSL_DISTRO_NAME "")
 
   # git
   - name: p
@@ -272,7 +264,7 @@ alias:
     if: and (match .OS "windows") (match .Shell "pwsh")
   - name: la
     type: function
-    if: and (match .OS "linux") (match .Shell "pwsh")
+    if: match .Shell "pwsh"
     value: ls -lA $args
   - name: touch
     value: "((Test-Path $args[0] -PathType Leaf) ? ((Get-Item $args[0]).LastWriteTime = Get-Date) : (New-Item $args[0])) | Out-Null"

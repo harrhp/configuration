@@ -1,11 +1,8 @@
-# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
 properties:
   resources:
-    ## system
-    # notifications
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable get tips and suggestions
+        description: System - Notifications - Additional settings - Get tips and suggestions
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -16,19 +13,57 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable show windows welcome experience
+        description: System - Advanced - File Explorer - Open File Explorer to
         allowPrerelease: true
       settings:
         Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
-        ValueName: SubscribedContent-310093Enabled
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: LaunchTo
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: System - Advanced - File Explorer - Open File Explorer to
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+        ValueName: NavPaneExpandToCurrentFolder
         ValueData: 0
         ValueType: dword
         Force: true
-    # activation
+    - resource: Microsoft.Windows.Developer/WindowsExplorer
+      directives:
+        description: System - Advanced - File Explorer
+        allowPrerelease: true
+      settings:
+        FileExtensions: Show
+        HiddenFiles: Show
+        ItemCheckBoxes: Hide
+        RestartExplorer: True
+    - resource: Microsoft.Windows.Developer/EnableLongPathSupport
+      directives:
+        description: System - Advanced - Enable long paths
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: System - Advanced - Enable sudo
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo
+        ValueName: Enabled
+        ValueData: 2
+        ValueType: dword
+        Force: true
     - resource: xPSDesiredStateConfiguration/xScript
       directives:
-        description: activate
+        description: System - Activation
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -38,22 +73,16 @@ properties:
           $licenseStatus -eq 1
         SetScript: |
           & ([ScriptBlock]::Create((Invoke-RestMethod https://get.activated.win))) /HWID
-    # rdp
-    - resource: xPSDesiredStateConfiguration/xRegistry
+    - resource: Microsoft.Windows.Developer/EnableRemoteDesktop
       directives:
-        description: enable rdp
+        description: System - Remote Desktop - Remote Desktop
         allowPrerelease: true
         securityContext: elevated
       settings:
         Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services
-        ValueName: fDenyTSConnections
-        ValueData: 0
-        ValueType: dword
-        Force: true
     - resource: ComputerManagementDsc/RemoteDesktopAdmin
       directives:
-        description: enable rdp network level authentication
+        description: System - Remote Desktop - Require devices to use Network Level Authentication
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -62,7 +91,7 @@ properties:
         UserAuthentication: Secure
     - resource: NetworkingDsc/Firewall
       directives:
-        description: enable rdp firewall rule
+        description: System - Remote Desktop - Firewall - Remote Desktop Shadow TCP-In
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -71,7 +100,7 @@ properties:
         Ensure: Present
     - resource: NetworkingDsc/Firewall
       directives:
-        description: enable rdp firewall rule
+        description: System - Remote Desktop - Firewall - Remote Desktop TCP-In
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -80,28 +109,28 @@ properties:
         Ensure: Present
     - resource: NetworkingDsc/Firewall
       directives:
-        description: enable rdp firewall rule
+        description: System - Remote Desktop - Firewall - Remote Desktop UDP-In
         allowPrerelease: true
         securityContext: elevated
       settings:
         Name: RemoteDesktop-UserMode-In-UDP
         Enabled: True
         Ensure: Present
-    ## devices
-    # printers
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: let windows manage default printer
+        description: System - About - Advanced system settings - Hardware - Device installation settings
         allowPrerelease: true
+        securityContext: elevated
       settings:
-        Ensure: Absent
-        Key: HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Windows
-        ValueName: LegacyDefaultPrinterMode
-    ## network
-    # dns
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Device Metadata
+        ValueName: PreventDeviceMetadataFromNetwork
+        ValueData: 1
+        ValueType: dword
+        Force: true
     - resource: MyResources/DohServerTemplate
       directives:
-        description: setup doh template ipv6
+        description: Network & internet - DNS over HTTPS
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -109,11 +138,16 @@ properties:
         ServerAddress: fde8:f0:1a4b::2
         DohTemplate: https://dns.skobka.xyz/dns-query
         AutoUpgrade: true
-    ## personaliztion
-    # background
+    - resource: Microsoft.Windows.Developer/EnableDarkMode
+      directives:
+        description: Personalization - Colors - Choose your mode
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        RestartExplorer: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable ads on lock screen
+        description: Personalization - Themes - Desktop icon settings - Recycle Bin
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -122,18 +156,20 @@ properties:
         ValueData: 1
         ValueType: dword
         Force: true
-    # colors
-    - resource: Microsoft.Windows.Developer/EnableDarkMode
-      directives:
-        description: light mode
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        RestartExplorer: true
-    # lock screen
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable ads on lock screen
+        description: Personalization - Lock screen - Personalize your lock screen
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+        ValueName: RotatingLockScreenEnabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Personalization - Lock screen - Get fun facts, tips, tricks, and more
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -144,7 +180,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable ads on lock screen
+        description: Personalization - Lock screen - Get fun facts, tips, tricks, and more
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -155,7 +191,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable lock screen status
+        description: Personalization - Lock screen - Widgets
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -165,33 +201,20 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # start
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: start more pins
+        description: Personalization - Start - All apps list mode
         allowPrerelease: true
       settings:
         Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
-        ValueName: Start_Layout
-        ValueData: 1
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\Start
+        ValueName: AllAppsViewMode
+        ValueData: 2
         ValueType: dword
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: hide recommended section
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer
-        ValueName: HideRecommendedSection
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable show recently added apps
+        description: Personalization - Start - Show recently added apps
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -203,7 +226,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable show recently opened items
+        description: Personalization - Start - Show recently opened items in Start, Jump Lists, and File Explorer
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -214,7 +237,19 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable show recommendations for tips, new apps
+        description: Personalization - Start - Show recommended section
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer
+        ValueName: HideRecommendedSection
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Personalization - Start - Show recommendations for tips, shortcuts, new apps, and more
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -225,7 +260,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable show account notifications
+        description: Personalization - Start - Show account notifications
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -234,21 +269,9 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # taskbar
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: hide copilot button in taskbar
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
-        ValueName: ShowCopilotButton
-        ValueData: 0
-        ValueType: dword
-        Force: true
     - resource: Microsoft.Windows.Developer/Taskbar
       directives:
-        description: taskbar settings
+        description: Personalization - Taskbar - Taskbar behaviors
         allowPrerelease: true
       settings:
         Alignment: Left
@@ -257,38 +280,9 @@ properties:
         TaskViewButton: Hide
         WidgetsButton: Hide
         RestartExplorer: True
-    - resource: Microsoft.Windows.Developer/ShowSecondsInClock
-      directives:
-        description: show seconds in clock
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-    # explorer
-    - resource: Microsoft.Windows.Developer/WindowsExplorer
-      directives:
-        description: configure explorer
-        allowPrerelease: true
-      settings:
-        FileExtensions: Show
-        HiddenFiles: Show
-        ItemCheckBoxes: Hide
-        RestartExplorer: True
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: open explorer to [This PC]
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
-        ValueName: LaunchTo
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    ## apps
-    # advanced
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: configure install apps source
+        description: Apps - Advanced app settings - Choose where to get apps
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -297,11 +291,9 @@ properties:
         ValueName: AicEnabled
         ValueData: Anywhere
         Force: true
-    ## accounts
-    # sign in options
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable security questions
+        description: Accounts - Security questions
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -311,30 +303,47 @@ properties:
         ValueData: 1
         ValueType: dword
         Force: true
-    ## time and language
     - resource: ComputerManagementDsc/TimeZone
       directives:
-        description: set time zone
+        description: Time & language - Date & time - Time zone
         allowPrerelease: true
       settings:
         IsSingleInstance: yes
         TimeZone: Russian Standard Time
+    - resource: Microsoft.Windows.Developer/ShowSecondsInClock
+      directives:
+        description: Time & language - Date & time - Show seconds in system tray
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Time & language - Language & region - Country or region - Device setup region
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\DeviceRegion
+        ValueName: DeviceRegion
+        ValueData: 177
+        ValueType: dword
+        Force: true
     - resource: MyResources/WinHomeLocation
       directives:
-        description: set location
+        description: Time & language - Language & region - Country or region
         allowPrerelease: true
       settings:
         GeoId: 177
     - resource: MyResources/Culture
       directives:
-        description: regional format
+        description: Time & language - Language & region - Regional format
         allowPrerelease: true
       settings:
         Ensure: Present
         Name: ru-RU
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable text suggestions
+        description: Time & language - Typing - Show text suggestions as I type
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -346,7 +355,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable multilingual text suggestions
+        description: Time & language - Typing - Show text suggestions based on the recognized languages
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -357,18 +366,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable typing insights
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Input\Settings
-        ValueName: InsightsEnabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable text suggestions
+        description: Time & language - Typing - Touch keyboard - Autocorrect misspelled words
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -379,7 +377,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable text suggestions
+        description: Time & language - Typing - Touch keyboard - Highlight misspelled words
         allowPrerelease: true
       settings:
         Ensure: Present
@@ -388,173 +386,32 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    ## privacy and security
-    # general
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable personalized ads
+        description: Time & language - Typing - Typing insights
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Input\Settings
+        ValueName: InsightsEnabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Location - Location services
         allowPrerelease: true
         securityContext: elevated
       settings:
         Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo
-        ValueName: DisabledByGroupPolicy
+        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors
+        ValueName: DisableLocation
         ValueData: 1
         ValueType: dword
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable website access to language list
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Control Panel\International\User Profile
-        ValueName: HttpAcceptLanguageOptOut
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable tracking app launches
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI
-        ValueName: DisableMFUTracking
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable suggested content in settings
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
-        ValueName: SubscribedContent-338393Enabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable suggested content in settings
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
-        ValueName: SubscribedContent-353694Enabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable suggested content in settings
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
-        ValueName: SubscribedContent-353696Enabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    # speech
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable online speech recognition
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\InputPersonalization
-        ValueName: AllowInputPersonalization
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    # inking and typing
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable custom inking and typing dictionary
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\InkingAndTypingPersonalization
-        ValueName: Value
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable custom inking and typing dictionary
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Personalization\Settings
-        ValueName: AcceptedPrivacyPolicy
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable custom inking and typing dictionary
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\InputPersonalization
-        ValueName: RestrictImplicitInkCollection
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable custom inking and typing dictionary
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\InputPersonalization
-        ValueName: RestrictImplicitTextCollection
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable custom inking and typing dictionary
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore
-        ValueName: HarvestContacts
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    # diagnostics and feedback
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable diagnostic data
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
-        ValueName: AllowTelemetry
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable improve inking and typing
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput
-        ValueName: AllowLinguisticDataCollection
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable tailored experience
+        description: Privacy & security - Recommendations & offers - Personalized offers
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -566,7 +423,166 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable diagnostic data viewer
+        description: Privacy & security - Recommendations & offers - Let websites show me locally relevant content by accessing my language list
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Control Panel\International\User Profile
+        ValueName: HttpAcceptLanguageOptOut
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Recommendations & offers - Let Windows improve Start and search results by tracking app launches
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI
+        ValueName: DisableMFUTracking
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Recommendations & offers - Recommendations and offers in Settings
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+        ValueName: SubscribedContent-353696Enabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Recommendations & offers - Recommendations and offers in Settings
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+        ValueName: SubscribedContent-338393Enabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Recommendations & offers - Recommendations and offers in Settings
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+        ValueName: SubscribedContent-353694Enabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Recommendations & offers - Let apps show me personalized ads by using my advertising ID
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo
+        ValueName: DisabledByGroupPolicy
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\InputPersonalization\TrainedDataStore
+        ValueName: HarvestContacts
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\InputPersonalization
+        ValueName: RestrictImplicitTextCollection
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Personalization\Settings
+        ValueName: AcceptedPrivacyPolicy
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\InkingAndTypingPersonalization
+        ValueName: Value
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+        allowPrerelease: true
+      settings:
+        Ensure: Present
+        Key: HKCU:\Software\Microsoft\InputPersonalization
+        ValueName: RestrictImplicitInkCollection
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Speech - Online speech recognition
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\Microsoft\InputPersonalization
+        ValueName: AllowInputPersonalization
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Diagnostics & feedback - Diagnostic data
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection
+        ValueName: AllowTelemetry
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Diagnostics & feedback - Improve inking and typing
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput
+        ValueName: AllowLinguisticDataCollection
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Privacy & security - Diagnostics & feedback - Turn on diagnostic data viewer
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -578,7 +594,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable feedback
+        description: Privacy & security - Diagnostics & feedback - Feedback frequency
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -588,10 +604,9 @@ properties:
         ValueData: 1
         ValueType: dword
         Force: true
-    # activity history
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable feedback
+        description: Privacy & security - Activity history
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -601,45 +616,20 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # search web
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable safe search
+        description: Privacy & security - Search - Search history
         allowPrerelease: true
       settings:
         Ensure: Present
-        Key: HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings
-        ValueName: SafeSearchMode
+        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings
+        ValueName: IsDeviceSearchHistoryEnabled
         ValueData: 0
         ValueType: dword
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable cloud search
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search
-        ValueName: AllowCloudSearch
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable web search
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search
-        ValueName: DisableWebSearch
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable web search
+        description: Privacy & security - Search - Let search apps show results
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -651,37 +641,14 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable search history
-        allowPrerelease: true
-      settings:
-        Ensure: Present
-        Key: HKCU:\Software\Microsoft\Windows\CurrentVersion\SearchSettings
-        ValueName: IsDeviceSearchHistoryEnabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: disable show search highlights
+        description: Privacy & security - Search - Search my accounts
         allowPrerelease: true
         securityContext: elevated
       settings:
         Ensure: Present
         Key: HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search
-        ValueName: EnableDynamicContentInWSB
+        ValueName: AllowCloudSearch
         ValueData: 0
         ValueType: dword
-        Force: true
-    # permissions
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: turn off location
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location
-        ValueName: Value
-        ValueData: Deny
         Force: true
   configurationVersion: 0.2.0

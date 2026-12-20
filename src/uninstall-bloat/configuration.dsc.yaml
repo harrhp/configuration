@@ -1,289 +1,303 @@
 # yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
 properties:
   resources:
+    - resource: xPSDesiredStateConfiguration/xScript
+      directives:
+        description: activate
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        GetScript: state
+        TestScript: |
+          !(Test-Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge")
+        SetScript: |
+          $uninstallCmd = (Get-ItemPropertyValue -Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge" -Name UninstallString)  + ' --force-uninstall';
+          $fakeDllhostPath = "$env:SystemRoot\SystemTemp\dllhost.exe";
+          try {
+            Copy-Item "$env:SystemRoot\System32\cmd.exe" -Destination $fakeDllhostPath;
+            $process = Start-Process $fakeDllhostPath "/c $uninstallCmd" -WindowStyle Hidden -Wait -PassThru;
+            if ($process.ExitCode -notin (0,19)) {
+              throw "Uninstall failed with exit code $($process.ExitCode)."
+            }
+          } finally {
+            Remove-Item -Path $fakeDllhostPath -Force;
+          }
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: mobile devices
         allowPrerelease: true
       settings:
         Ensure: Absent
         id: Microsoft.Edge
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.MicrosoftEdge.Stable
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
         allowPrerelease: true
       settings:
         Ensure: Absent
         id: Microsoft.OneDrive
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.Windows.DevHome
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.BingNews
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.BingSearch
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.BingWeather
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.GamingApp
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: Microsoft.DevHome
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        id: Microsoft.365Copilot
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: dev home
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: MSIX\Microsoft.Windows.DevHome_0.0.0.0_x64__8wekyb3d8bbwe
+        Name: Microsoft.MicrosoftStickyNotes
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: news
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9WZDNCRFHVFW
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        id: Microsoft.Outlook
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: bing search
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9NZBF4GT040C
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        Name: Microsoft.Todos
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: weather
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9WZDNCRFJ3Q2
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        Name: Microsoft.WindowsAlarms
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: xbox
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9MV0B5HZVK9Z
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        Name: Microsoft.WindowsCamera
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: Microsoft 365 (Office)
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9WZDNCRD29V9
+        Name: Microsoft.WindowsFeedbackHub
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: notes
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: 9NBLGGH4QGHW
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: outlook
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: 9NRX63209R7B
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: todo
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: 9NBLGGH5R558
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: clock
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: 9WZDNCRFJ3PR
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: camera
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: 9WZDNCRFJBBG
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: feedback hub
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: 9NBLGGH4R32N
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: maps
         allowPrerelease: true
       settings:
         Ensure: Absent
         id: 9WZDNCRDTBVB
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: sound recorder
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9WZDNCRFHWKN
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        Name: Microsoft.WindowsSoundRecorder
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: media player
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9WZDNCRFJ3PT
+        Name: Microsoft.ZuneMusic
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: movies
         allowPrerelease: true
       settings:
         Ensure: Absent
         id: 9WZDNCRFJ3P2
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: quick assist
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9P7BP5VNWKX5
+        Name: MicrosoftCorporationII.QuickAssist
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: mail and calendar
         allowPrerelease: true
       settings:
         Ensure: Absent
         id: 9WZDNCRFHVQM
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: power automate
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9NFTCH6J7FHV
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        Name: Microsoft.PowerAutomateDesktop
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: clipchamp
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: 9P1J8S7CCWWT
+        Name: Clipchamp.Clipchamp
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: teams
         allowPrerelease: true
       settings:
         Ensure: Absent
         id: Microsoft.Teams
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: teams
         allowPrerelease: true
+        securityContext: elevated
       settings:
         Ensure: Absent
-        id: Microsoft.Teams.Free
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: teams
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: Microsoft.Teams.Classic
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        description: teams
-        allowPrerelease: true
-      settings:
-        Ensure: Absent
-        id: Microsoft.TeamsTxNDI
+        id: Microsoft Copilot
+        MatchOption: ContainsCaseInsensitive
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.Copilot
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.XboxGameOverlay
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.XboxSpeechToTextOverlay
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.Xbox.TCUI
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.XboxIdentityProvider
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.549981C3F5F10
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.People
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.Getstarted
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.StartExperiencesApp
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.XboxGamingOverlay
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.MicrosoftSolitaireCollection
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.YourPhone
     - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: remove bloat
         allowPrerelease: true
       settings:
         Ensure: Absent
         Name: Microsoft.GetHelp
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
-        description: whatsapp
         allowPrerelease: true
       settings:
         Ensure: Absent
         id: 9NKSQGP7F2NH
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+    - resource: DSCR_AppxPackage/cAppxPackage
       directives:
-        description: mobile devices
         allowPrerelease: true
       settings:
         Ensure: Absent
-        id: MSIX\MicrosoftWindows.CrossDevice_1.26102.73.0_x64__cw5n1h2txyewy
+        Name: MicrosoftWindows.CrossDevice
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.WindowsStore
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.StorePurchaseApp
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.Services.Store.Engagement
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.WidgetsPlatformRuntime
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: Microsoft.WindowsNotepad
+    - resource: DSCR_AppxPackage/cAppxPackage
+      directives:
+        allowPrerelease: true
+      settings:
+        Ensure: Absent
+        Name: MicrosoftWindows.Client.WebExperience
   configurationVersion: 0.2.0

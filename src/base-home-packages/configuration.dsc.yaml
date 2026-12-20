@@ -47,4 +47,13 @@ properties:
       settings:
         id: Bitwarden.Bitwarden
         source: winget
+    - resource: xPSDesiredStateConfiguration/xService
+      directives:
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Name: ssh-agent
+        State: Stopped
+        StartupType: Disabled
   configurationVersion: 0.2.0

@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop";
+$PSNativeCommandUseErrorActionPreference = $true;
 Set-StrictMode -Version Latest;
 
 function Invoke-NativeCommand {
@@ -7,21 +8,23 @@ function Invoke-NativeCommand {
     [Parameter(Mandatory, Position = 0)]
     [scriptblock] $Command,
 
-    [int[]] $AllowedExitCodes = @(0)
+    [int[]] $AllowedExitCodes = @()
   )
 
-  $previousPreference = $PSNativeCommandUseErrorActionPreference
-  try {
-    $PSNativeCommandUseErrorActionPreference = $false
-    & $Command
-    $exitCode = $LASTEXITCODE
-  }
-  finally {
-    $PSNativeCommandUseErrorActionPreference = $previousPreference
-  }
+  $AllowedExitCodes = @(0) + $AllowedExitCodes
 
-  if ($exitCode -notin $AllowedExitCodes) {
-    throw "Native command returned exit code $exitCode; allowed codes: $($AllowedExitCodes -join ', ')."
+  $contextVariables = [System.Collections.Generic.List[System.Management.Automation.PSVariable]]::new()
+  $contextVariables.Add(
+    [System.Management.Automation.PSVariable]::new(
+      'PSNativeCommandUseErrorActionPreference',
+      $false
+    )
+  )
+
+  $Command.InvokeWithContext(@{}, $contextVariables, @());
+
+  if ($LASTEXITCODE -notin $AllowedExitCodes) {
+    throw "Native command returned exit code $LASTEXITCODE; allowed codes: $($AllowedExitCodes -join ', ')."
   }
 }
 

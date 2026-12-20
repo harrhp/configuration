@@ -9,4 +9,11 @@ properties:
         Ensure: Absent
         Key: HKLM:\SOFTWARE\Policies\Microsoft\Edge
         ValueName:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      directives:
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        ensure: Absent
+        id: gerardog.gsudo
   configurationVersion: 0.2.0

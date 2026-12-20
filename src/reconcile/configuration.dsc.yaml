@@ -35,7 +35,7 @@ properties:
           };
 
           $action = (Get-ScheduledTask @params).Actions[0];
-          $action.Arguments = "-ExecutionPolicy Unrestricted -NoProfile -WindowStyle Hidden -Command & ([ScriptBlock]::Create((Invoke-RestMethod https://raw.githubusercontent.com/harrhp/configuration/HEAD/install.ps1))) -Device $env:COMPUTERNAME";
+          $action.Arguments = "-ExecutionPolicy Unrestricted -NoProfile -WindowStyle Hidden -Command $env:USERPROFILE/git/configuration/install.ps1 -Device $env:COMPUTERNAME";
           $params.Principal = New-ScheduledTaskPrincipal -RunLevel Highest -UserId $env:USERNAME -LogonType Interactive;
           $params.Action = $action;
           Set-ScheduledTask @params;

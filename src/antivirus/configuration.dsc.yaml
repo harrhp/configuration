@@ -1,10 +1,9 @@
 # yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
 properties:
   resources:
-    # virus and thread protection
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: real-time protection
+        description: Virus & threat protection - Manage settings - Real-time protection
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -16,7 +15,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: dev driver protection
+        description: Virus & threat protection - Manage settings - Dev drive protection
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -28,7 +27,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: cloud delivery protection
+        description: Virus & threat protection - Manage settings - Cloud-delivered protection
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -40,7 +39,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable automatic sample submission
+        description: Virus & threat protection - Manage settings - Automatic sample submission
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -50,10 +49,9 @@ properties:
         ValueData: 2
         ValueType: dword
         Force: true
-    # app and browser control
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: check apps and files
+        description: App & browser control - Reputation-based protection - Check apps and files
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -65,7 +63,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: check apps and files
+        description: App & browser control - Reputation-based protection - Check apps and files
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -76,7 +74,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: phishing protection
+        description: App & browser control - Reputation-based protection settings - Phishing protection
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -88,7 +86,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: warn about malicious sites and apps
+        description: App & browser control - Reputation-based protection settings - Phishing protection - Warn me about malicious apps and sites
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -100,7 +98,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable warn about password reuse
+        description: App & browser control - Reputation-based protection settings - Phishing protection - Warn me about password reuse
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -112,7 +110,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable warn about unsafe password storage
+        description: App & browser control - Reputation-based protection settings - Phishing protection - Warn me about unsafe password storage
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -124,7 +122,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: disable automatically collect site or app content
+        description: App & browser control - Reputation-based protection settings - Phishing protection - Send info about websites and apps to improve Windows Security
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -136,7 +134,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: potentially unwanted app blocking
+        description: App & browser control - Reputation-based protection - Potentially unwanted app blocking
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -148,7 +146,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: smartscreen for microsoft store
+        description: App & browser control - Reputation-based protection - SmartScreen for Microsoft Store apps
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -158,10 +156,9 @@ properties:
         ValueData: 1
         ValueType: dword
         Force: true
-    # device security
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: memory integrity
+        description: Device security - Core isolation details - Memory integrity
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -173,7 +170,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: memory integrity
+        description: Device security - Core isolation details - Memory integrity - Policy/UI state
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -182,7 +179,7 @@ properties:
         ValueName: WasEnabledBy
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: kernel-mode hardware-enforced stack protection
+        description: Device security - Core isolation details - Kernel-mode Hardware-enforced Stack Protection
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -194,11 +191,23 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: kernel-mode hardware-enforced stack protection
+        description: Device security - Core isolation details - Kernel-mode Hardware-enforced Stack Protection - Policy/UI state
         allowPrerelease: true
         securityContext: elevated
       settings:
         Ensure: Absent
         Key: HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks
         ValueName: WasEnabledBy
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Device security - Core isolation details - Local Security Authority protection
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SYSTEM\CurrentControlSet\Control\Lsa
+        ValueName: RunAsPPL
+        ValueData: 1
+        ValueType: dword
+        Force: true
   configurationVersion: 0.2.0
