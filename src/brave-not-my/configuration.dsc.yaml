@@ -49,4 +49,40 @@ properties:
         ValueData: 2
         ValueType: dword
         Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Update - Relaunch Notification
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: RelaunchNotification
+        ValueData: 2
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Update - Notify a user that a browser relaunch or device restart is recommended or required
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: RelaunchNotification
+        ValueData: 2
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Update - Set the time period for update notifications
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: RelaunchNotificationPeriod
+        ValueData: 3600000
+        ValueType: dword
+        Force: true
   configurationVersion: 0.2.0
