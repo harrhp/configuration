@@ -24,12 +24,6 @@ properties:
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       directives:
         allowPrerelease: true
-      settings:
-        id: Brave.BraveUpdater
-        source: winget
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
-      directives:
-        allowPrerelease: true
         securityContext: elevated
       settings:
         id: Nextcloud.NextcloudDesktop
