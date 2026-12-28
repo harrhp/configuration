@@ -1,10 +1,9 @@
 # yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
 properties:
   resources:
-    # settings - appearance - toolbar
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable home button
+        description: Appearance - Toolbar - Show home button
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -16,31 +15,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable ai
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
-        ValueName: BraveAIChatEnabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: brave disable vpn
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
-        ValueName: BraveVPNDisabled
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: brave show full url
+        description: Appearance - Show full URL in address bar
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -50,10 +25,9 @@ properties:
         ValueData: 1
         ValueType: dword
         Force: true
-    # content
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable wayback machine
+        description: Content - Wayback machine
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -63,10 +37,9 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # shields
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave enable block fingerprinting
+        description: Shields - Block fingerprinting
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -78,7 +51,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave enable block third party cookies
+        description: Shields - Block third-party cookies
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -88,10 +61,9 @@ properties:
         ValueData: 1
         ValueType: dword
         Force: true
-    # private and security
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable language fingerprinting
+        description: Private and security - Disable language fingerprinting
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -101,10 +73,9 @@ properties:
         ValueData: 1
         ValueType: dword
         Force: true
-    # private and security - data collection
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable analytics
+        description: Private and security - Data collection - Disable analytics
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -116,7 +87,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable daily usage ping
+        description: Private and security - Data collection - Disable daily usage ping
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -128,7 +99,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable diagnostic report
+        description: Private and security - Data collection - Disable diagnostic report
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -138,23 +109,9 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # web3
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable wallet
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
-        ValueName: BraveWalletDisabled
-        ValueData: 1
-        ValueType: dword
-        Force: true
-    # settings - search engine
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: brave enable search suggestions
+        description: Search engine - Enable search suggestions
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -166,7 +123,7 @@ properties:
         Force: true
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable web discovery
+        description: Search engine - Disable web discovery
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -176,10 +133,9 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # settings - extensions
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave configure extensions
+        description: Extensions - Configure extensions
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -203,10 +159,9 @@ properties:
             }
           }
         Force: true
-    # settings - autofill and passwords - password manager
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable password manager
+        description: Autofill and passwords - Password manager - Disable password manager
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -216,10 +171,9 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # settings - autofill and passwords - email aliases
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable password manager
+        description: Autofill and passwords - Email aliases - Disable email aliases
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -229,48 +183,9 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # settings - autofill and passwords - payment
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable payments
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
-        ValueName: AutofillCreditCardEnabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: brave disable query payment methods
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
-        ValueName: PaymentMethodQueryEnabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    # settings - autofill and passwords - addresses and more
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: brave disable addresses
-        allowPrerelease: true
-        securityContext: elevated
-      settings:
-        Ensure: Present
-        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
-        ValueName: AutofillAddressEnabled
-        ValueData: 0
-        ValueType: dword
-        Force: true
-    # settings - downloads
-    - resource: xPSDesiredStateConfiguration/xRegistry
-      directives:
-        description: brave set default download directory
+        description: Downloads - Set default download directory
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -279,10 +194,9 @@ properties:
         ValueName: DownloadDirectory
         ValueData: C:\Users\${user_name}\Downloads
         Force: true
-    # settings - system
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable running in background
+        description: System - Disable running in background
         allowPrerelease: true
         securityContext: elevated
       settings:
@@ -292,16 +206,123 @@ properties:
         ValueData: 0
         ValueType: dword
         Force: true
-    # rewards
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
-        description: brave disable rewards
+        description: About - Relaunch notification
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: RelaunchNotification
+        ValueData: 2
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: About - Relaunch notification period
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: RelaunchNotificationPeriod
+        ValueData: 86400000
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Brave AI - AI chat
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: BraveAIChatEnabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: VPN - VPN
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: BraveVPNDisabled
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Web3 - Disable wallet
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: BraveWalletDisabled
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Rewards - Disable rewards
         allowPrerelease: true
         securityContext: elevated
       settings:
         Ensure: Present
         Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
         ValueName: BraveRewardsDisabled
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Speedreader - Disable speedreader
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: BraveSpeedreaderEnabled
+        ValueData: 0
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Tor - Disable tor
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: TorDisabled
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: News - Disable news
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: BraveNewsDisabled
+        ValueData: 1
+        ValueType: dword
+        Force: true
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Talk - Disable talk
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Present
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: BraveTalkDisabled
         ValueData: 1
         ValueType: dword
         Force: true
