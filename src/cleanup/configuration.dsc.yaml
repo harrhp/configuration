@@ -3,17 +3,47 @@ properties:
   resources:
     - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
+        description: Languages - Preferred languages
         allowPrerelease: true
         securityContext: elevated
       settings:
         Ensure: Absent
-        Key: HKLM:\SOFTWARE\Policies\Microsoft\Edge
-        ValueName:
-    - resource: Microsoft.WinGet.DSC/WinGetPackage
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: ApplicationLocaleValue
+    - resource: xPSDesiredStateConfiguration/xRegistry
       directives:
+        description: Languages - Preferred languages - Forced languages
         allowPrerelease: true
         securityContext: elevated
       settings:
-        ensure: Absent
-        id: gerardog.gsudo
+        Ensure: Absent
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave\ForcedLanguages
+        ValueName:
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Autofill and passwords - Payment - Disable query payment methods
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Absent
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: PaymentMethodQueryEnabled
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Autofill and passwords - Payment - Disable payments
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Absent
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: AutofillCreditCardEnabled
+    - resource: xPSDesiredStateConfiguration/xRegistry
+      directives:
+        description: Autofill and passwords - Addresses and more - Disable addresses
+        allowPrerelease: true
+        securityContext: elevated
+      settings:
+        Ensure: Absent
+        Key: HKLM:\SOFTWARE\Policies\BraveSoftware\Brave
+        ValueName: AutofillAddressEnabled
   configurationVersion: 0.2.0
