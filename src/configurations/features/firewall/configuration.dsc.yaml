@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.Windows/FirewallRuleList
+    name: Icmp6EchoRequest
+    properties:
+      rules:
+        - name: CoreNet-Diag-ICMP6-EchoRequest-In
+          enabled: true

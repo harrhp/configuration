@@ -1,0 +1,508 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.Windows/Registry
+    name: SubscribedContent338389Enabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+      valueName: SubscribedContent-338389Enabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: System - Notifications - Additional settings - Get tips and suggestions
+  - type: Microsoft.Windows/Registry
+    name: LaunchTo
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+      valueName: LaunchTo
+      valueData:
+        DWord: 1
+    metadata:
+      description: System - Advanced - File Explorer - Open File Explorer to
+  - type: Microsoft.Windows/Registry
+    name: NavPaneExpandToCurrentFolder
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+      valueName: NavPaneExpandToCurrentFolder
+      valueData:
+        DWord: 0
+    metadata:
+      description: System - Advanced - File Explorer - Open File Explorer to
+  - type: Microsoft.Windows.Developer/WindowsExplorer
+    name: WindowsExplorer
+    properties:
+      FileExtensions: Show
+      HiddenFiles: Show
+      ItemCheckBoxes: Hide
+      RestartExplorer: True
+    metadata:
+      description: System - Advanced - File Explorer
+  - type: Microsoft.Windows.Developer/EnableLongPathSupport
+    name: EnableLongPathSupport
+    properties:
+      Ensure: Present
+      description: System - Advanced - Enable long paths
+  - type: Microsoft.Windows/Registry
+    name: Enabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Sudo
+      valueName: Enabled
+      valueData:
+        DWord: 2
+      description: System - Advanced - Enable sudo
+  - type: Microsoft.DSC.Transitional/RunCommandOnSet
+    name: Activation
+    properties:
+      executable: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      arguments:
+        - -NoProfile
+        - -NoLogo
+        - -Command
+        - |
+          $licenseStatus = Get-CimInstance SoftwareLicensingProduct -Filter "Name like 'Windows%'" | where { $_.PartialProductKey } | select -ExpandProperty LicenseStatus;
+          if ($licenseStatus -ne 1) { & ([ScriptBlock]::Create((Invoke-RestMethod https://get.activated.win))) /HWID }
+      description: System - Activation
+  - type: Microsoft.Windows.Developer/EnableRemoteDesktop
+    name: EnableRemoteDesktop
+    properties:
+      Ensure: Present
+      description: System - Remote Desktop - Remote Desktop
+  - type: ComputerManagementDsc/RemoteDesktopAdmin
+    name: RemoteDesktopAdmin
+    properties:
+      IsSingleInstance: yes
+      Ensure: Present
+      UserAuthentication: Secure
+      description: System - Remote Desktop - Require devices to use Network Level Authentication
+  - type: NetworkingDsc/Firewall
+    name: RemoteDesktopShadowInTCP
+    properties:
+      Name: RemoteDesktop-Shadow-In-TCP
+      Enabled: True
+      Ensure: Present
+      description: System - Remote Desktop - Firewall - Remote Desktop Shadow TCP-In
+  - type: NetworkingDsc/Firewall
+    name: RemoteDesktopUserModeInTCP
+    properties:
+      Name: RemoteDesktop-UserMode-In-TCP
+      Enabled: True
+      Ensure: Present
+      description: System - Remote Desktop - Firewall - Remote Desktop TCP-In
+  - type: NetworkingDsc/Firewall
+    name: RemoteDesktopUserModeInUDP
+    properties:
+      Name: RemoteDesktop-UserMode-In-UDP
+      Enabled: True
+      Ensure: Present
+      description: System - Remote Desktop - Firewall - Remote Desktop UDP-In
+  - type: Microsoft.Windows/Registry
+    name: PreventDeviceMetadataFromNetwork
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\Device Metadata
+      valueName: PreventDeviceMetadataFromNetwork
+      valueData:
+        DWord: 1
+      description: System - About - Advanced system settings - Hardware - Device installation settings
+  - type: MyResources/DohServerTemplate
+    name: DohServerTemplate
+    properties:
+      Ensure: Present
+      ServerAddress: fde8:f0:1a4b::2
+      DohTemplate: https://dns.skobka.xyz/dns-query
+      AutoUpgrade: true
+      description: Network & internet - DNS over HTTPS
+  - type: Microsoft.Windows.Developer/EnableDarkMode
+    name: EnableDarkMode
+    properties:
+      Ensure: Absent
+      RestartExplorer: true
+    metadata:
+      description: Personalization - Colors - Choose your mode
+  - type: Microsoft.Windows/Registry
+    name: Reg2cc5ca986485489a920eb3e88a6ccce3
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel
+      valueName: "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}"
+      valueData:
+        DWord: 1
+    metadata:
+      description: Personalization - Themes - Desktop icon settings - Recycle Bin
+  - type: Microsoft.Windows/Registry
+    name: RotatingLockScreenEnabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+      valueName: RotatingLockScreenEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Personalization - Lock screen - Personalize your lock screen
+  - type: Microsoft.Windows/Registry
+    name: RotatingLockScreenOverlayEnabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+      valueName: RotatingLockScreenOverlayEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Personalization - Lock screen - Get fun facts, tips, tricks, and more
+  - type: Microsoft.Windows/Registry
+    name: SubscribedContent338387Enabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+      valueName: SubscribedContent-338387Enabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Personalization - Lock screen - Get fun facts, tips, tricks, and more
+  - type: Microsoft.Windows/Registry
+    name: AllowNewsAndInterests
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Dsh
+      valueName: AllowNewsAndInterests
+      valueData:
+        DWord: 0
+      description: Personalization - Lock screen - Widgets
+  - type: Microsoft.Windows/Registry
+    name: AllAppsViewMode
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\Start
+      valueName: AllAppsViewMode
+      valueData:
+        DWord: 2
+    metadata:
+      description: Personalization - Start - All apps list mode
+  - type: Microsoft.Windows/Registry
+    name: HideRecentlyAddedApps
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer
+      valueName: HideRecentlyAddedApps
+      valueData:
+        DWord: 1
+      description: Personalization - Start - Show recently added apps
+  - type: Microsoft.Windows/Registry
+    name: StartTrackDocs
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+      valueName: Start_TrackDocs
+      valueData:
+        DWord: 0
+    metadata:
+      description: Personalization - Start - Show recently opened items in Start, Jump Lists, and File Explorer
+  - type: Microsoft.Windows/Registry
+    name: HideRecommendedSection
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\Explorer
+      valueName: HideRecommendedSection
+      valueData:
+        DWord: 1
+      description: Personalization - Start - Show recommended section
+  - type: Microsoft.Windows/Registry
+    name: StartIrisRecommendations
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+      valueName: Start_IrisRecommendations
+      valueData:
+        DWord: 0
+    metadata:
+      description: Personalization - Start - Show recommendations for tips, shortcuts, new apps, and more
+  - type: Microsoft.Windows/Registry
+    name: StartAccountNotifications
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+      valueName: Start_AccountNotifications
+      valueData:
+        DWord: 0
+    metadata:
+      description: Personalization - Start - Show account notifications
+  - type: Microsoft.Windows.Developer/Taskbar
+    name: Taskbar
+    properties:
+      Alignment: Left
+      HideLabelsMode: Always
+      SearchBoxMode: Hide
+      TaskViewButton: Hide
+      WidgetsButton: Hide
+      RestartExplorer: True
+    metadata:
+      description: Personalization - Taskbar - Taskbar behaviors
+  - type: Microsoft.Windows/Registry
+    name: AicEnabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer
+      valueName: AicEnabled
+      valueData:
+        String: "Anywhere"
+      description: Apps - Advanced app settings - Choose where to get apps
+  - type: Microsoft.Windows/Registry
+    name: NoLocalPasswordResetQuestions
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\System
+      valueName: NoLocalPasswordResetQuestions
+      valueData:
+        DWord: 1
+      description: Accounts - Security questions
+  - type: ComputerManagementDsc/TimeZone
+    name: TimeZone
+    properties:
+      IsSingleInstance: yes
+      TimeZone: Russian Standard Time
+    metadata:
+      description: Time & language - Date & time - Time zone
+  - type: Microsoft.Windows.Developer/ShowSecondsInClock
+    name: ShowSecondsInClock
+    properties:
+      Ensure: Present
+    metadata:
+      description: Time & language - Date & time - Show seconds in system tray
+  - type: Microsoft.Windows/Registry
+    name: DeviceRegion
+    properties:
+      keyPath: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\DeviceRegion
+      valueName: DeviceRegion
+      valueData:
+        DWord: 177
+      description: Time & language - Language & region - Country or region - Device setup region
+  - type: MyResources/WinHomeLocation
+    name: WinHomeLocation
+    properties:
+      GeoId: 177
+    metadata:
+      description: Time & language - Language & region - Country or region
+  - type: MyResources/Culture
+    name: RuRU
+    properties:
+      Ensure: Present
+      Name: ru-RU
+    metadata:
+      description: Time & language - Language & region - Regional format
+  - type: Microsoft.Windows/Registry
+    name: EnableHwkbTextPrediction
+    properties:
+      keyPath: HKCU\Software\Microsoft\Input\Settings
+      valueName: EnableHwkbTextPrediction
+      valueData:
+        DWord: 0
+      description: Time & language - Typing - Show text suggestions as I type
+  - type: Microsoft.Windows/Registry
+    name: MultilingualEnabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Input\Settings
+      valueName: MultilingualEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Time & language - Typing - Show text suggestions based on the recognized languages
+  - type: Microsoft.Windows/Registry
+    name: EnableAutocorrection
+    properties:
+      keyPath: HKCU\SOFTWARE\Microsoft\TabletTip\1.7
+      valueName: EnableAutocorrection
+      valueData:
+        DWord: 0
+    metadata:
+      description: Time & language - Typing - Touch keyboard - Autocorrect misspelled words
+  - type: Microsoft.Windows/Registry
+    name: EnableSpellchecking
+    properties:
+      keyPath: HKCU\SOFTWARE\Microsoft\TabletTip\1.7
+      valueName: EnableSpellchecking
+      valueData:
+        DWord: 0
+    metadata:
+      description: Time & language - Typing - Touch keyboard - Highlight misspelled words
+  - type: Microsoft.Windows/Registry
+    name: InsightsEnabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Input\Settings
+      valueName: InsightsEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Time & language - Typing - Typing insights
+  - type: Microsoft.Windows/Registry
+    name: DisableLocation
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors
+      valueName: DisableLocation
+      valueData:
+        DWord: 1
+      description: Privacy & security - Location - Location services
+  - type: Microsoft.Windows/Registry
+    name: DisableTailoredExperiencesWithDiagnosticData
+    properties:
+      keyPath: HKCU\Software\Policies\Microsoft\Windows\CloudContent
+      valueName: DisableTailoredExperiencesWithDiagnosticData
+      valueData:
+        DWord: 1
+      description: Privacy & security - Recommendations & offers - Personalized offers
+  - type: Microsoft.Windows/Registry
+    name: HttpAcceptLanguageOptOut
+    properties:
+      keyPath: HKCU\Control Panel\International\User Profile
+      valueName: HttpAcceptLanguageOptOut
+      valueData:
+        DWord: 1
+    metadata:
+      description: Privacy & security - Recommendations & offers - Let websites show me locally relevant content by accessing my language list
+  - type: Microsoft.Windows/Registry
+    name: DisableMFUTracking
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\EdgeUI
+      valueName: DisableMFUTracking
+      valueData:
+        DWord: 1
+      description: Privacy & security - Recommendations & offers - Let Windows improve Start and search results by tracking app launches
+  - type: Microsoft.Windows/Registry
+    name: SubscribedContent353696Enabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+      valueName: SubscribedContent-353696Enabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Privacy & security - Recommendations & offers - Recommendations and offers in Settings
+  - type: Microsoft.Windows/Registry
+    name: SubscribedContent338393Enabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+      valueName: SubscribedContent-338393Enabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Privacy & security - Recommendations & offers - Recommendations and offers in Settings
+  - type: Microsoft.Windows/Registry
+    name: SubscribedContent353694Enabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager
+      valueName: SubscribedContent-353694Enabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Privacy & security - Recommendations & offers - Recommendations and offers in Settings
+  - type: Microsoft.Windows/Registry
+    name: DisabledByGroupPolicy
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo
+      valueName: DisabledByGroupPolicy
+      valueData:
+        DWord: 1
+      description: Privacy & security - Recommendations & offers - Let apps show me personalized ads by using my advertising ID
+  - type: Microsoft.Windows/Registry
+    name: HarvestContacts
+    properties:
+      keyPath: HKCU\Software\Microsoft\InputPersonalization\TrainedDataStore
+      valueName: HarvestContacts
+      valueData:
+        DWord: 0
+    metadata:
+      description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+  - type: Microsoft.Windows/Registry
+    name: RestrictImplicitTextCollection
+    properties:
+      keyPath: HKCU\Software\Microsoft\InputPersonalization
+      valueName: RestrictImplicitTextCollection
+      valueData:
+        DWord: 1
+    metadata:
+      description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+  - type: Microsoft.Windows/Registry
+    name: AcceptedPrivacyPolicy
+    properties:
+      keyPath: HKCU\Software\Microsoft\Personalization\Settings
+      valueName: AcceptedPrivacyPolicy
+      valueData:
+        DWord: 0
+    metadata:
+      description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+  - type: Microsoft.Windows/Registry
+    name: Value
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\CPSS\Store\InkingAndTypingPersonalization
+      valueName: Value
+      valueData:
+        DWord: 0
+    metadata:
+      description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+  - type: Microsoft.Windows/Registry
+    name: RestrictImplicitInkCollection
+    properties:
+      keyPath: HKCU\Software\Microsoft\InputPersonalization
+      valueName: RestrictImplicitInkCollection
+      valueData:
+        DWord: 1
+    metadata:
+      description: Privacy & security - Custom dictionary - Custom inking and typing dictionary
+  - type: Microsoft.Windows/Registry
+    name: AllowInputPersonalization
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization
+      valueName: AllowInputPersonalization
+      valueData:
+        DWord: 0
+      description: Privacy & security - Speech - Online speech recognition
+  - type: Microsoft.Windows/Registry
+    name: AllowTelemetry
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection
+      valueName: AllowTelemetry
+      valueData:
+        DWord: 0
+      description: Privacy & security - Diagnostics & feedback - Diagnostic data
+  - type: Microsoft.Windows/Registry
+    name: AllowLinguisticDataCollection
+    properties:
+      keyPath: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput
+      valueName: AllowLinguisticDataCollection
+      valueData:
+        DWord: 0
+      description: Privacy & security - Diagnostics & feedback - Improve inking and typing
+  - type: Microsoft.Windows/Registry
+    name: DisableDiagnosticDataViewer
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection
+      valueName: DisableDiagnosticDataViewer
+      valueData:
+        DWord: 1
+      description: Privacy & security - Diagnostics & feedback - Turn on diagnostic data viewer
+  - type: Microsoft.Windows/Registry
+    name: DoNotShowFeedbackNotifications
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection
+      valueName: DoNotShowFeedbackNotifications
+      valueData:
+        DWord: 1
+      description: Privacy & security - Diagnostics & feedback - Feedback frequency
+  - type: Microsoft.Windows/Registry
+    name: PublishUserActivities
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\System
+      valueName: PublishUserActivities
+      valueData:
+        DWord: 0
+      description: Privacy & security - Activity history
+  - type: Microsoft.Windows/Registry
+    name: IsDeviceSearchHistoryEnabled
+    properties:
+      keyPath: HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings
+      valueName: IsDeviceSearchHistoryEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Privacy & security - Search - Search history
+  - type: Microsoft.Windows/Registry
+    name: ConnectedSearchUseWeb
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search
+      valueName: ConnectedSearchUseWeb
+      valueData:
+        DWord: 0
+      description: Privacy & security - Search - Let search apps show results
+  - type: Microsoft.Windows/Registry
+    name: AllowCloudSearch
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search
+      valueName: AllowCloudSearch
+      valueData:
+        DWord: 0
+      description: Privacy & security - Search - Search my accounts

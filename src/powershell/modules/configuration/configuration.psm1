@@ -1,154 +1,98 @@
+#Requires -Modules Microsoft.WinGet.Client, PSDSC, Microsoft.PowerShell.PSResourceGet
+
 $ErrorActionPreference = "Stop";
-$PSNativeCommandUseErrorActionPreference = $true;
+$PSNativeCommandUseErrorActionPreference = $false;
 Set-StrictMode -Version Latest;
 
-Import-Module (Join-Path $PSScriptRoot "../utils" -Resolve) -Force;
+function Install-DscDependencies {
+  [CmdletBinding()]
+  param ()
 
-enum Device {
-  Desktop = 1
-  Desktop2
-  Laptop
-  Lenovo
-  Vostro
-  WorkLaptop
-}
+  if (!(Get-WinGetPackage -Id "Microsoft.DSC")) {
+    Install-WinGetPackage -Id "Microsoft.DSC" -Mode Silent;
+  }
 
-enum Configuration {
-  BasePackages = 1
-  BaseHomePackages
-  Brave
-  BraveNotMy
-  Sshd
-  SelfSignedCert
-  WindowsSettings
-  Antivirus
-  Printer
-  UninstallBloat
-  Dev
-  MyDevice
-  UacNoPrompt
-  UacRequireCred
-  Firewall
-  Reconcile
-  Desktop
-  Desktop2
-  Laptop
-  Lenovo
-  Vostro
-  Scratchpad
-  Cleanup
-}
-
-function PrepareWingetConfigure {
-  Start-Process -FilePath winget -ArgumentList "configure --enable" -WindowStyle Hidden -Wait;
-  do {
-    Invoke-NativeCommand { winget install --id "Microsoft.VCRedist.2015+.x64" -e -s winget --no-upgrade } -AllowedExitCodes (-1978335135, -1978335230);
-  } while ($LASTEXITCODE -eq -1978335230)
-}
-
-function FixWingetModules {
-  param (
-    [Parameter(Mandatory)]
-    [string]
-    $localModulesPath
-  )
-
-  $wingetModulesPath = Join-Path $env:LOCALAPPDATA "Microsoft/WinGet/Configuration/Modules";
-  New-Item -Path $wingetModulesPath -ItemType Directory -Force | Out-Null;
-  $modulesToInstall = ("FileContentDsc", "MyResources");
-  $modulePaths = $modulesToInstall | ForEach-Object {
-    [PSCustomObject]@{
-      src  = Join-Path $localModulesPath $_ -Resolve
-      dest = Join-Path $wingetModulesPath $_
+  @(
+    @{
+      Name       = "Microsoft.PowerShell.PSResourceGet"
+      Prerelease = $true
+    },
+    @{
+      Name       = "Microsoft.WinGet.Client"
+      Prerelease = $false
+    },
+    @{
+      Name       = "PSDSC"
+      Prerelease = $false
     }
+  ) | ForEach-Object {
+    if (!(Get-PSResource -Name $_.Name)) {
+      Install-PSResource  -Repository PSGallery -TrustRepository @_ ;
+    }
+  };
+}
+
+class ConfigurationSet : System.Management.Automation.IValidateSetValuesGenerator {
+  [string[]] GetValidValues() {
+    return Get-Configurations;
   }
-  Write-Host "copying local modules to winget modules path";
-  $modulePaths | Format-Table src, dest -Wrap -AutoSize;
-  $modulePaths | ForEach-Object { Invoke-NativeCommand { Robocopy.exe $_.src $_.dest /MIR; } -AllowedExitCodes (0..7) } | Out-Null;
-
-  $modulesToRemove = ("Microsoft.WinGet.Client", "Microsoft.WinGet.DSC");
-  $modulesToRemove | ForEach-Object { Remove-Item -Path (Join-Path $wingetModulesPath $_) -Recurse -Force -ErrorAction SilentlyContinue };
 }
 
-function ClearWingetCachedModules {
-  Get-ChildItem  -Path (Join-Path $env:LOCALAPPDATA "Microsoft/WinGet/Configuration/Modules") | Remove-Item -Recurse -Force;
+function Get-Configurations {
+  return  Get-ChildItem -Path "src/configurations" -Recurse -Filter "configuration.dsc.yaml" -File | ForEach-Object {
+    ($_.Directory.Name -split '-'  | ForEach-Object { $_.Substring(0, 1).ToUpperInvariant() + $_.Substring(1) }) -join ""
+  };
 }
 
-function Install {
-  [CmdletBinding(DefaultParameterSetName = "Device")]
+function Invoke-Configuration {
+  [CmdletBinding()]
   param (
-    [Parameter(Mandatory = $true, Position = 0, ParameterSetName = "Device")]
-    [Device]
-    $Device,
-    [Parameter(Mandatory = $true, Position = 0, ParameterSetName = "Generic")]
-    [Configuration[]]
-    $Configurations,
-    [Parameter()]
-    [string]
-    $RepoRootPath = $PWD
+    [Parameter(Mandatory = $true, Position = 0)]
+    [ValidateSet([ConfigurationSet])]
+    [string[]]
+    $Configurations
   )
 
-  $PSNativeCommandUseErrorActionPreference = $false;
-
-  PrepareWingetConfigure;
-
-  $homeBaseConfigurations = (
-    [Configuration]::Cleanup,
-    [Configuration]::SelfSignedCert,
-    [Configuration]::WindowsSettings,
-    [Configuration]::Antivirus,
-    [Configuration]::BasePackages,
-    [Configuration]::Sshd,
-    [Configuration]::UninstallBloat,
-    [Configuration]::Reconcile
-  );
-
-  $homeConfigurations = $homeBaseConfigurations + (
-    [Configuration]::BaseHomePackages,
-    [Configuration]::Firewall,
-    [Configuration]::Brave
-  );
-
-  $myDeviceConfigurations = $homeConfigurations + (
-    [Configuration]::Dev,
-    [Configuration]::MyDevice,
-    [Configuration]::UacNoPrompt
-  );
-
-  $notMyDeviceConfigurations = $homeConfigurations + (
-    [Configuration]::BraveNotMy,
-    [Configuration]::UacRequireCred
-  );
-
-  if ($Configurations) {
-    $effectiveConfigurations = $Configurations;
-  }
-  else {
-    $effectiveConfigurations = switch ($Device) {
-      Desktop { $homeBaseConfigurations + [Configuration]::Desktop }
-      Desktop2 { $myDeviceConfigurations + ([Configuration]::Desktop2) }
-      Laptop { $myDeviceConfigurations + [Configuration]::Laptop }
-      Lenovo { $notMyDeviceConfigurations + [Configuration]::Lenovo }
-      Vostro { $notMyDeviceConfigurations + [Configuration]::Vostro }
-      WorkLaptop { [Configuration]::BasePackages, [Configuration]::Dev }
-    };
-  }
-
-  Write-Host "determined effectiveConfigurations";
-  $effectiveConfigurations | Write-Host;
-
-  $configurationDirs = $effectiveConfigurations | ForEach-Object { $_.ToString() -creplace "([a-z])([A-Z])", '$1-$2' };
-
-  $dscRootPath = Join-Path $RepoRootPath "src";
-  $configurationFiles = $configurationDirs | ForEach-Object { Join-Path $dscRootPath $_ | Join-Path -ChildPath "configuration.dsc.yaml" -Resolve };
-
+  $configurationFiles = Resolve-ConfigurationPath -Configurations $Configurations;
   Write-Host "applying configuration from files";
   $configurationFiles | Write-Host;
 
-
-  $localModulesPath = Join-Path $RepoRootPath "src/powershell/modules";
-  FixWingetModules $localModulesPath;
-  $configurationFiles | ForEach-Object { winget configure --verbose --accept-configuration-agreements --file $_; };
+  Add-LocalResourcesToPath
+  $configurationFiles | ForEach-Object {
+    Set-PsDscConfig -Inputs $_;
+  };
 }
 
-Export-ModuleMember -Function Install, ClearWingetCachedModules;
+function Test-ConfigurationValidity {
+  [CmdletBinding()]
+  param (
+    [Parameter(Mandatory = $true, Position = 0)]
+    [ValidateSet([ConfigurationSet])]
+    [string[]]
+    $Configurations
+  )
+
+  Add-LocalResourcesToPath;
+  Resolve-ConfigurationPath -Configurations $Configurations | ForEach-Object {
+    Get-PsDscConfig -Inputs $_;
+  };
+}
+
+function Resolve-ConfigurationPath {
+  [CmdletBinding()]
+  param (
+    [Parameter(Mandatory = $true, Position = 0)]
+    [string[]]
+    $Configurations
+  )
+
+  $configurationDirs = $Configurations | ForEach-Object { $_.ToString() -creplace "([a-z])([A-Z])", '$1-$2' };
+  return $configurationDirs | ForEach-Object { Join-Path "src/configurations/*" $_ "configuration.dsc.yaml" -Resolve };
+}
+
+function Add-LocalResourcesToPath {
+  $env:PSModulePath += ";" + (Resolve-Path "src/resources").Path
+
+}
+
+Export-ModuleMember -Function Invoke-Configuration, Test-ConfigurationValidity, Resolve-ConfigurationPath, Install-DscDependencies, Get-Configurations;

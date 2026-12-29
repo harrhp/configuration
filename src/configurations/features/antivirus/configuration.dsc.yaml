@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.Windows/Registry
+    name: DefenderDisableRealtimeMonitoring
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection
+      valueName: DisableRealtimeMonitoring
+      valueData:
+        DWord: 0
+    metadata:
+      description: Virus & threat protection - Manage settings - Real-time protection
+  - type: Microsoft.Windows/Registry
+    name: DefenderDisableAsyncScanOnOpen
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection
+      valueName: DisableAsyncScanOnOpen
+      valueData:
+        DWord: 0
+    metadata:
+      description: Virus & threat protection - Manage settings - Dev drive protection
+  - type: Microsoft.Windows/Registry
+    name: DefenderSpynetReporting
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet
+      valueName: SpynetReporting
+      valueData:
+        DWord: 1
+    metadata:
+      description: Virus & threat protection - Manage settings - Cloud-delivered protection
+  - type: Microsoft.Windows/Registry
+    name: DefenderSubmitSamplesConsent
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet
+      valueName: SubmitSamplesConsent
+      valueData:
+        DWord: 2
+    metadata:
+      description: Virus & threat protection - Manage settings - Automatic sample submission
+  - type: Microsoft.Windows/Registry
+    name: SmartScreenEnable
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\System
+      valueName: EnableSmartScreen
+      valueData:
+        DWord: 1
+    metadata:
+      description: App & browser control - Reputation-based protection - Check apps and files
+  - type: Microsoft.Windows/Registry
+    name: SmartScreenLevel
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\System
+      valueName: ShellSmartScreenLevel
+      valueData:
+        String: Warn
+    metadata:
+      description: App & browser control - Reputation-based protection - Check apps and files
+  - type: Microsoft.Windows/Registry
+    name: WtdsServiceEnabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components
+      valueName: ServiceEnabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: App & browser control - Reputation-based protection settings - Phishing protection
+  - type: Microsoft.Windows/Registry
+    name: WtdsNotifyMalicious
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components
+      valueName: NotifyMalicious
+      valueData:
+        DWord: 1
+    metadata:
+      description: App & browser control - Reputation-based protection settings - Phishing protection - Warn me about malicious apps and sites
+  - type: Microsoft.Windows/Registry
+    name: WtdsNotifyPasswordReuse
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components
+      valueName: NotifyPasswordReuse
+      valueData:
+        DWord: 0
+    metadata:
+      description: App & browser control - Reputation-based protection settings - Phishing protection - Warn me about password reuse
+  - type: Microsoft.Windows/Registry
+    name: WtdsNotifyUnsafeApp
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components
+      valueName: NotifyUnsafeApp
+      valueData:
+        DWord: 0
+    metadata:
+      description: App & browser control - Reputation-based protection settings - Phishing protection - Warn me about unsafe password storage
+  - type: Microsoft.Windows/Registry
+    name: WtdsCaptureThreatWindow
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components
+      valueName: CaptureThreatWindow
+      valueData:
+        DWord: 0
+    metadata:
+      description: App & browser control - Reputation-based protection settings - Phishing protection - Send info about websites and apps to improve Windows Security
+  - type: Microsoft.Windows/Registry
+    name: DefenderPUAProtection
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\Microsoft\Windows Defender
+      valueName: PUAProtection
+      valueData:
+        DWord: 1
+    metadata:
+      description: App & browser control - Reputation-based protection - Potentially unwanted app blocking
+  - type: Microsoft.Windows/Registry
+    name: AppHostEnableWebContentEvaluation
+    properties:
+      keyPath: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost
+      valueName: EnableWebContentEvaluation
+      valueData:
+        DWord: 1
+    metadata:
+      description: App & browser control - Reputation-based protection - SmartScreen for Microsoft Store apps
+  - type: Microsoft.Windows/Registry
+    name: HvciEnabled
+    properties:
+      keyPath: HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity
+      valueName: Enabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Device security - Core isolation details - Memory integrity
+  - type: Microsoft.Windows/Registry
+    name: HvciWasEnabledBy
+    properties:
+      keyPath: HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity
+      valueName: WasEnabledBy
+      _exist: false
+    metadata:
+      description: Device security - Core isolation details - Memory integrity - Policy/UI state
+  - type: Microsoft.Windows/Registry
+    name: KernelShadowStacksEnabled
+    properties:
+      keyPath: HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks
+      valueName: Enabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Device security - Core isolation details - Kernel-mode Hardware-enforced Stack Protection
+  - type: Microsoft.Windows/Registry
+    name: KernelShadowStacksWasEnabledBy
+    properties:
+      keyPath: HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks
+      valueName: WasEnabledBy
+      _exist: false
+    metadata:
+      description: Device security - Core isolation details - Kernel-mode Hardware-enforced Stack Protection - Policy/UI state
+  - type: Microsoft.Windows/Registry
+    name: LsaRunAsPPL
+    properties:
+      keyPath: HKLM\SYSTEM\CurrentControlSet\Control\Lsa
+      valueName: RunAsPPL
+      valueData:
+        DWord: 1
+    metadata:
+      description: Device security - Core isolation details - Local Security Authority protection

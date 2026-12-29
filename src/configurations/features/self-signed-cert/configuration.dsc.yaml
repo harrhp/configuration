@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: CertificateDsc/CertificateImport
+    name: RootCaCertificate
+    properties:
+      Ensure: Present
+      Thumbprint: "75f5caebf2b81d953b56f8dd8430f39978214977"
+      Location: LocalMachine
+      Store: Root
+      Path: ${WingetConfigRoot}/../../files/root-ca.crt

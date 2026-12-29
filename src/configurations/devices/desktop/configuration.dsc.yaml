@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: ComputerManagementDsc/Computer
+    name: Desktop
+    properties:
+      Name: desktop
+  - type: Microsoft.WinGet/Package
+    name: DockerDesktop
+    properties:
+      id: Docker.DockerDesktop
+      source: winget
+      useLatest: true
