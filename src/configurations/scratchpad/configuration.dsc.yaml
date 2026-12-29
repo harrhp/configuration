@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: MyResources/File
+    name: Scratchpad
+    properties:
+      Ensure: Absent
+      DestinationPath: c:\1

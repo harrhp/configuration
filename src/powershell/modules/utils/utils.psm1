@@ -7,8 +7,8 @@ function Invoke-NativeCommand {
   param(
     [Parameter(Mandatory, Position = 0)]
     [scriptblock] $Command,
-
-    [int[]] $AllowedExitCodes = @()
+    [int[]] $AllowedExitCodes = @(),
+    [switch] $AllowAnyExitCode = $false
   )
 
   $AllowedExitCodes = @(0) + $AllowedExitCodes
@@ -23,7 +23,7 @@ function Invoke-NativeCommand {
 
   $Command.InvokeWithContext(@{}, $contextVariables, @());
 
-  if ($LASTEXITCODE -notin $AllowedExitCodes) {
+  if ($LASTEXITCODE -notin $AllowedExitCodes -and !$AllowAnyExitCode) {
     throw "Native command returned exit code $LASTEXITCODE; allowed codes: $($AllowedExitCodes -join ', ')."
   }
 }

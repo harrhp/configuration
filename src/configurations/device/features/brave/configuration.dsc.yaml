@@ -1,0 +1,253 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.Windows/Registry
+    name: BraveShowHomeButton
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: ShowHomeButton
+      valueData:
+        DWord: 0
+    metadata:
+      description: Appearance - Toolbar - Show home button
+  - type: Microsoft.Windows/Registry
+    name: BraveShowFullUrls
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: ShowFullUrlsInAddressBar
+      valueData:
+        DWord: 1
+    metadata:
+      description: Appearance - Show full URL in address bar
+  - type: Microsoft.Windows/Registry
+    name: BraveWaybackMachine
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveWaybackMachineEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Content - Wayback machine
+  - type: Microsoft.Windows/Registry
+    name: BraveFingerprintingV2
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: DefaultBraveFingerprintingV2Setting
+      valueData:
+        DWord: 3
+    metadata:
+      description: Shields - Block fingerprinting
+  - type: Microsoft.Windows/Registry
+    name: BraveBlockThirdPartyCookies
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BlockThirdPartyCookies
+      valueData:
+        DWord: 1
+    metadata:
+      description: Shields - Block third-party cookies
+  - type: Microsoft.Windows/Registry
+    name: BraveReduceLanguage
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveReduceLanguageEnabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Private and security - Disable language fingerprinting
+  - type: Microsoft.Windows/Registry
+    name: BraveP3A
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveP3AEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Private and security - Data collection - Disable analytics
+  - type: Microsoft.Windows/Registry
+    name: BraveStatsPing
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveStatsPingEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Private and security - Data collection - Disable daily usage ping
+  - type: Microsoft.Windows/Registry
+    name: BraveMetricsReporting
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: MetricsReportingEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Private and security - Data collection - Disable diagnostic report
+  - type: Microsoft.Windows/Registry
+    name: BraveSearchSuggest
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: SearchSuggestEnabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Search engine - Enable search suggestions
+  - type: Microsoft.Windows/Registry
+    name: BraveWebDiscovery
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveWebDiscoveryEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Search engine - Disable web discovery
+  - type: Microsoft.Windows/Registry
+    name: BraveExtensionSettings
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: ExtensionSettings
+      valueData:
+        String: |
+          {
+            "nngceckbapebfimnlniiiahkandclblb": {
+              "installation_mode": "force_installed",
+              "update_url": "https://clients2.google.com/service/update2/crx",
+              "toolbar_pin": "force_pinned"
+            },
+            "bkdgflcldnnnapblkhphbgpggdiikppg": {
+              "installation_mode": "force_installed",
+              "update_url": "https://clients2.google.com/service/update2/crx",
+              "toolbar_pin": "force_pinned"
+            },
+            "mjbepbhonbojpoaenhckjocchgfiaofo": {
+              "installation_mode": "removed"
+            }
+          }
+    metadata:
+      description: Extensions - Configure extensions
+  - type: Microsoft.Windows/Registry
+    name: BravePasswordManager
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: PasswordManagerEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Autofill and passwords - Password manager - Disable password manager
+  - type: Microsoft.Windows/Registry
+    name: BraveEmailAliases
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: EmailAliasesEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Autofill and passwords - Email aliases - Disable email aliases
+  - type: Microsoft.Windows/Registry
+    name: BraveDownloadDirectory
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: DownloadDirectory
+      valueData:
+        String: C:\Users\${user_name}\Downloads
+    metadata:
+      description: Downloads - Set default download directory
+  - type: Microsoft.Windows/Registry
+    name: BraveBackgroundMode
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BackgroundModeEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: System - Disable running in background
+  - type: Microsoft.Windows/Registry
+    name: BraveRelaunchNotification
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: RelaunchNotification
+      valueData:
+        DWord: 2
+    metadata:
+      description: About - Relaunch notification
+  - type: Microsoft.Windows/Registry
+    name: BraveRelaunchNotificationPeriod
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: RelaunchNotificationPeriod
+      valueData:
+        DWord: 86400000
+    metadata:
+      description: About - Relaunch notification period
+  - type: Microsoft.Windows/Registry
+    name: BraveAIChat
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveAIChatEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Brave AI - AI chat
+  - type: Microsoft.Windows/Registry
+    name: BraveVpnDisabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveVPNDisabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: VPN - VPN
+  - type: Microsoft.Windows/Registry
+    name: BraveWalletDisabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveWalletDisabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Web3 - Disable wallet
+  - type: Microsoft.Windows/Registry
+    name: BraveRewardsDisabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveRewardsDisabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Rewards - Disable rewards
+  - type: Microsoft.Windows/Registry
+    name: BraveSpeedreaderDisabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveSpeedreaderEnabled
+      valueData:
+        DWord: 0
+    metadata:
+      description: Speedreader - Disable speedreader
+  - type: Microsoft.Windows/Registry
+    name: BraveTorDisabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: TorDisabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Tor - Disable tor
+  - type: Microsoft.Windows/Registry
+    name: BraveNewsDisabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveNewsDisabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: News - Disable news
+  - type: Microsoft.Windows/Registry
+    name: BraveTalkDisabled
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: BraveTalkDisabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: Talk - Disable talk

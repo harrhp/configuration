@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Opendsc.Windows/ScheduledTask
+    name: DscScheduledTask
+    properties:
+      Ensure: Present
+      TaskName: winget configure
+      ActionExecutable: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      ActionArguments: -ExecutionPolicy Unrestricted -NoProfile -WindowStyle Hidden -Command $env:USERPROFILE/git/configuration/install.ps1 -Device $env:COMPUTERNAME
+      ScheduleType: Once
+      RepeatInterval: 04:00:00
+      RepetitionDuration: Indefinitely
+      MultipleInstances: IgnoreNew
+      ExecutionTimeLimit: 01:00:00
+      RunOnlyIfIdle: false
+      DontStopOnIdleEnd: true
+      DontStopIfGoingOnBatteries: true
+      Principal:
+        RunLevel: Highest
+        UserId: $env:USERNAME
+        LogonType: Interactive

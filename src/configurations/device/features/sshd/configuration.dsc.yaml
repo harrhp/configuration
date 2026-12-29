@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: MyResources/File
+    name: AuthorizedKeysDesktop2
+    properties:
+      Ensure: Present
+      SourcePath: ${WingetConfigRoot}/../../files/authorized_keys
+      DestinationPath: ~/.ssh/authorized_keys
+  - type: MyResources/File
+    name: AdministratorsAuthorizedKeysDesktop2
+    properties:
+      Ensure: Present
+      SourcePath: ${WingetConfigRoot}/../../files/authorized_keys
+      DestinationPath: C:\ProgramData\ssh\administrators_authorized_keys
+  # cleanup
+  - type: Microsoft.Windows/Registry
+    name: SshDefaultShell
+    properties:
+      keyPath: HKLM\SOFTWARE\OpenSSH
+      valueName: DefaultShell
+      _exist: false
+  - type: Microsoft.OpenSSH.SSHD/Subsystem
+    name: SshdConfigPowershellSubsystem
+    properties:
+      subsystem:
+        name: powershell
+      _exist: false

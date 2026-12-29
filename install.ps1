@@ -1,43 +1,11 @@
 $ErrorActionPreference = "Stop";
-$PSNativeCommandUseErrorActionPreference = $true;
+$PSNativeCommandUseErrorActionPreference = $false;
 
-function Invoke-NativeCommand {
-  [CmdletBinding()]
-  param(
-    [Parameter(Mandatory, Position = 0)]
-    [scriptblock] $Command,
-
-    [int[]] $AllowedExitCodes = @(0)
-  )
-
-  $previousPreference = $PSNativeCommandUseErrorActionPreference
-  try {
-    $PSNativeCommandUseErrorActionPreference = $false
-    & $Command
-    $exitCode = $LASTEXITCODE
-  }
-  finally {
-    $PSNativeCommandUseErrorActionPreference = $previousPreference
-  }
-
-  if ($exitCode -notin $AllowedExitCodes) {
-    throw "Native command returned exit code $exitCode; allowed codes: $($AllowedExitCodes -join ', ')."
-  }
-}
-
-Set-ExecutionPolicy -ExecutionPolicy Unrestricted -Scope Process -Force
-
-$gitDirPath = Join-Path $HOME "git";
-$repoDirPath = Join-Path $gitDirPath "configuration";
-
-if (Get-Command git -ErrorAction SilentlyContinue) {
+if ($Initialize) {
+  $repoDirPath = Join-Path $HOME "git/configuration";
   New-Item -Path $repoDirPath -ItemType Directory -Force;
-  Invoke-NativeCommand { git -C $repoDirPath init };
-  Invoke-NativeCommand { git -C $repoDirPath remote add origin https://github.com/harrhp/configuration.git } -AllowedExitCodes 3;
-  Invoke-NativeCommand { git -C $repoDirPath fetch origin main };
-  Invoke-NativeCommand { git -C $repoDirPath reset origin/main --hard };
-}
-else {
+  Set-Location -Path $repoDirPath;
+
   $repoZipUrl = "https://api.github.com/repos/harrhp/configuration/zipball/HEAD";
   $tempFilePath = New-TemporaryFile;
   $tempZipPath = [System.IO.Path]::ChangeExtension($tempFilePath, ".zip");
@@ -51,11 +19,19 @@ else {
   Expand-Archive -Path $tempZipPath -DestinationPath $tempDirPath;
 
   $repoTempDirPath = Join-Path $tempDirPath * -Resolve;
-  Invoke-NativeCommand { Robocopy.exe $repoTempDirPath $repoDirPath /MIR } -AllowedExitCodes (0..7);
+  Robocopy.exe $repoTempDirPath $PWD /MIR;
   Remove-Item -Path $tempZipPath, $tempDirPath -Recurse -Force;
 }
+else {
+  Import-Module "src/powershell/modules/utils";
 
-$configurationModulePath = Join-Path $repoDirPath "src/powershell/modules/configuration" -Resolve;
-Import-Module $configurationModulePath -Force;
+  Invoke-NativeCommand { git init };
+  Invoke-NativeCommand { git remote add origin https://github.com/harrhp/configuration.git } -AllowedExitCodes 3;
+  Invoke-NativeCommand { git fetch origin main };
+  Invoke-NativeCommand { git reset origin/main --hard };
+}
 
-Install -RepoRootPath $repoDirPath @args;
+Import-Module "src/powershell/modules/configuration";
+
+Install-DscDependencies;
+Invoke-Configuration @args;

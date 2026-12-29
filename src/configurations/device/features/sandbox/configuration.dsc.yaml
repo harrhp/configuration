@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.Windows/OptionalFeatureList
+    name: WindowsSandbox
+    properties:
+      features:
+        - featureName: Containers-DisposableClientVM
+          state: Installed

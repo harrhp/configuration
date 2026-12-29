@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.WinGet/Package
+    name: 7zip
+    properties:
+      id: 7zip.7zip
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: WizTree
+    properties:
+      id: AntibodySoftware.WizTree
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: Git
+    properties:
+      id: Git.Git
+      source: winget
+      useLatest: true
+  - type: MyResources/File
+    name: GitConfig
+    properties:
+      Ensure: Present
+      SourcePath: ${WingetConfigRoot}/../../files/.gitconfig
+      DestinationPath: ~/.gitconfig
+  - type: Microsoft.WinGet/Package
+    name: OhMyPosh
+    properties:
+      id: JanDeDobbeleer.OhMyPosh
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: Aliae
+    properties:
+      id: JanDeDobbeleer.Aliae
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: PowerShell
+    properties:
+      id: Microsoft.PowerShell
+      source: winget
+      useLatest: true
+  - type: Microsoft.Windows/EnvironmentVariable
+    name: DisablePowershellTelemetry
+    properties:
+      name: POWERSHELL_TELEMETRY_OPTOUT
+      value: true
+      scope: Machine
+  - type: MyResources/File
+    name: PwshProfile
+    properties:
+      Ensure: Present
+      SourcePath: ${WingetConfigRoot}/../../files/Microsoft.PowerShell_profile.ps1
+      DestinationPath: ~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1
+  - type: Microsoft.WinGet/Package
+    name: Install Cascadia Code font
+    properties:
+      id: ryanoasis.CaskaydiaCove
+      source: winget-font
+      scope: machine
+  - type: Microsoft.WinGet/Package
+    name: WindowsTerminal
+    properties:
+      id: Microsoft.WindowsTerminal
+      source: winget
+      useLatest: true
+  - type: MyResources/File
+    name: WindowsTerminalSettings
+    properties:
+      Ensure: Present
+      SourcePath: ${WingetConfigRoot}/../../files/windows-terminal-settings.json
+      DestinationPath: ~/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json
+  - type: Microsoft.WinGet/Package
+    name: OpenSSH
+    properties:
+      id: Microsoft.OpenSSH.Preview
+      source: winget
+      useLatest: true
+  - type: Microsoft.Windows/EnvironmentVariable
+    name: GitSsh
+    properties:
+      name: GIT_SSH
+      value: C:\Program Files\OpenSSH\ssh.exe
+      scope: Machine
+  - type: Microsoft.WinGet/Package
+    name: Coreutils
+    properties:
+      id: Microsoft.Coreutils
+      source: winget
+      useLatest: true
