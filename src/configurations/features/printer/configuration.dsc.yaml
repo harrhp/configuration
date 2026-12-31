@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: MyResources/WindowsDriver
+    name: InstallWindowsDriver
+    properties:
+      Ensure: Present
+      Uri: https://github.com/harrhp/configuration/releases/download/additional-files/xerox.phaser.3020.xps.v4.driver.zip
+      Inf: sxj2xv4.inf
+      Version: "3.3.13.2"
+  - type: MyResources/PrinterDriver
+    name: InstallPrinterDriver
+    dependsOn:
+      - "[resourceId('MyResources/WindowsDriver', 'InstallWindowsDriver')]"
+    properties:
+      Ensure: Present
+      Name: Xerox Phaser 3020 XPS
+  - type: MyResources/PrinterPort
+    name: InstallPrinterPort
+    properties:
+      Ensure: Present
+      Name: Xerox Phaser 3020 TCPIP
+      PrinterHostAddress: printer.skobka.xyz
+  - type: MyResources/Printer
+    name: InstallPrinter
+    dependsOn:
+      - "[resourceId('MyResources/PrinterPort', 'InstallPrinterPort')]"
+      - "[resourceId('MyResources/PrinterDriver', 'InstallPrinterDriver')]"
+    properties:
+      Ensure: Present
+      Name: Xerox Phaser 3020
+      PortName: Xerox Phaser 3020 TCPIP
+      DriverName: Xerox Phaser 3020 XPS
+      Shared: true

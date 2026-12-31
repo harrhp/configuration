@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.WinGet/Package
+    name: Winbox
+    properties:
+      id: Mikrotik.Winbox
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: PlatformTools
+    properties:
+      id: Google.PlatformTools
+      source: winget
+      useLatest: true
+  - type: Microsoft.Windows.Developer/UserAccessControl
+    name: UserAccessControl
+    properties:
+      AdminConsentPromptBehavior: NoCredOrConsentRequired

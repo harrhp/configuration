@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.WinGet/Package
+    name: NotepadPlusPlus
+    properties:
+      id: Notepad++.Notepad++
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: Vlc
+    properties:
+      id: VideoLAN.VLC
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: Brave
+    properties:
+      id: Brave.Brave
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: NextcloudDesktop
+    properties:
+      id: Nextcloud.NextcloudDesktop
+      source: winget
+      useLatest: true
+  - type: Microsoft.WinGet/Package
+    name: Bitwarden
+    properties:
+      id: Bitwarden.Bitwarden
+      source: winget
+      useLatest: true
+  - type: Microsoft.Windows/Service
+    name: DisableSshAgentService
+    properties:
+      name: ssh-agent
+      status: Stopped
+      startType: Disabled

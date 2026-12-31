@@ -1,0 +1,342 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.DSC.Transitional/PowerShellScript
+    name: UninstallEdge
+    properties:
+      executable: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+      arguments:
+        - -NoProfile
+        - -NoLogo
+        - -Command
+        - |
+          $uninstallCmd = (Get-ItemPropertyValue -Path "HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge" -Name UninstallString) + ' --force-uninstall';
+          $fakeDllhostPath = "$env:SystemRoot\SystemTemp\dllhost.exe";
+          try {
+            Copy-Item "$env:SystemRoot\System32\cmd.exe" -Destination $fakeDllhostPath;
+            $process = Start-Process $fakeDllhostPath "/c $uninstallCmd" -WindowStyle Hidden -Wait -PassThru;
+            if ($process.ExitCode -notin (0,19)) {
+              throw "Uninstall failed with exit code $($process.ExitCode)."
+            }
+          } finally {
+            Remove-Item -Path $fakeDllhostPath -Force;
+          }
+    metadata:
+      description: activate
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallMicrosoftEdgeAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.MicrosoftEdge.Stable
+    metadata:
+      description: Remove Microsoft Edge AppX package
+  - type: Microsoft.WinGet/Package
+    name: UninstallOneDrive
+    properties:
+      id: Microsoft.OneDrive
+      _exist: false
+    metadata:
+      description: Uninstall OneDrive
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallDevHomeAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.Windows.DevHome
+    metadata:
+      description: Remove DevHome AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallBingNewsAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.BingNews
+    metadata:
+      description: Remove Bing News AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallBingSearchAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.BingSearch
+    metadata:
+      description: Remove Bing Search AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallBingWeatherAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.BingWeather
+    metadata:
+      description: Remove Bing Weather AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallGamingAppAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.GamingApp
+    metadata:
+      description: Remove Gaming App AppX package
+  - type: Microsoft.WinGet/Package
+    name: Uninstall365Copilot
+    properties:
+      id: Microsoft.365Copilot
+      _exist: false
+    metadata:
+      description: Uninstall Microsoft 365 Copilot
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallStickyNotesAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.MicrosoftStickyNotes
+    metadata:
+      description: Remove Sticky Notes AppX package
+  - type: Microsoft.WinGet/Package
+    name: UninstallOutlook
+    properties:
+      id: Microsoft.Outlook
+      _exist: false
+    metadata:
+      description: Uninstall Outlook
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallTodosAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.Todos
+    metadata:
+      description: Remove Todos AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallAlarmsAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.WindowsAlarms
+    metadata:
+      description: Remove Alarms AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallCameraAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.WindowsCamera
+    metadata:
+      description: Remove Camera AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallFeedbackHubAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.WindowsFeedbackHub
+    metadata:
+      description: Remove Feedback Hub AppX package
+  - type: Microsoft.WinGet/Package
+    name: Uninstall9WZDNCRDTBVB
+    properties:
+      id: 9WZDNCRDTBVB
+      _exist: false
+    metadata:
+      description: Uninstall package 9WZDNCRDTBVB
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallSoundRecorderAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.WindowsSoundRecorder
+    metadata:
+      description: Remove Sound Recorder AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallZuneMusicAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.ZuneMusic
+    metadata:
+      description: Remove Zune Music AppX package
+  - type: Microsoft.WinGet/Package
+    name: Uninstall9WZDNCRFJ3P2
+    properties:
+      id: 9WZDNCRFJ3P2
+      _exist: false
+    metadata:
+      description: Uninstall package 9WZDNCRFJ3P2
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallQuickAssistAppx
+    properties:
+      Ensure: Absent
+      Name: MicrosoftCorporationII.QuickAssist
+    metadata:
+      description: Remove Quick Assist AppX package
+  - type: Microsoft.WinGet/Package
+    name: Uninstall9WZDNCRFHVQM
+    properties:
+      id: 9WZDNCRFHVQM
+      _exist: false
+    metadata:
+      description: Uninstall package 9WZDNCRFHVQM
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallPowerAutomateDesktopAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.PowerAutomateDesktop
+    metadata:
+      description: Remove Power Automate Desktop AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallClipchampAppx
+    properties:
+      Ensure: Absent
+      Name: Clipchamp.Clipchamp
+    metadata:
+      description: Remove Clipchamp AppX package
+  - type: Microsoft.WinGet/Package
+    name: UninstallTeams
+    properties:
+      id: Microsoft.Teams
+      _exist: false
+    metadata:
+      description: Uninstall Teams
+  - type: Microsoft.WinGet/Package
+    name: UninstallCopilot
+    properties:
+      id: Microsoft Copilot
+      matchOption: containsCaseInsensitive
+      _exist: false
+    metadata:
+      description: Uninstall Microsoft Copilot
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallCopilotAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.Copilot
+    metadata:
+      description: Remove Copilot AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallXboxGameOverlayAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.XboxGameOverlay
+    metadata:
+      description: Remove Xbox Game Overlay AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallXboxSpeechToTextOverlayAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.XboxSpeechToTextOverlay
+    metadata:
+      description: Remove Xbox Speech to Text Overlay AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallXboxTCUIAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.Xbox.TCUI
+    metadata:
+      description: Remove Xbox TCUI AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallXboxIdentityProviderAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.XboxIdentityProvider
+    metadata:
+      description: Remove Xbox Identity Provider AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: Uninstall549981C3F5F10Appx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.549981C3F5F10
+    metadata:
+      description: Remove Microsoft.549981C3F5F10 AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallPeopleAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.People
+    metadata:
+      description: Remove People AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallGetstartedAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.Getstarted
+    metadata:
+      description: Remove Get Started AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallStartExperiencesAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.StartExperiencesApp
+    metadata:
+      description: Remove Start Experiences AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallXboxGamingOverlayAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.XboxGamingOverlay
+    metadata:
+      description: Remove Xbox Gaming Overlay AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallSolitaireCollectionAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.MicrosoftSolitaireCollection
+    metadata:
+      description: Remove Solitaire Collection AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallYourPhoneAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.YourPhone
+    metadata:
+      description: Remove Your Phone AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallGetHelpAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.GetHelp
+    metadata:
+      description: Remove Get Help AppX package
+  - type: Microsoft.WinGet/Package
+    name: Uninstall9NKSQGP7F2NH
+    properties:
+      id: 9NKSQGP7F2NH
+      _exist: false
+    metadata:
+      description: Uninstall package 9NKSQGP7F2NH
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallCrossDeviceAppx
+    properties:
+      Ensure: Absent
+      Name: MicrosoftWindows.CrossDevice
+    metadata:
+      description: Remove Cross Device AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallWindowsStoreAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.WindowsStore
+    metadata:
+      description: Remove Windows Store AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallStorePurchaseAppAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.StorePurchaseApp
+    metadata:
+      description: Remove Store Purchase App AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallStoreEngagementAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.Services.Store.Engagement
+    metadata:
+      description: Remove Store Engagement AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallWidgetsPlatformRuntimeAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.WidgetsPlatformRuntime
+    metadata:
+      description: Remove Widgets Platform Runtime AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallNotepadAppx
+    properties:
+      Ensure: Absent
+      Name: Microsoft.WindowsNotepad
+    metadata:
+      description: Remove Notepad AppX package
+  - type: DSCR_AppxPackage/cAppxPackage
+    name: UninstallWebExperienceAppx
+    properties:
+      Ensure: Absent
+      Name: MicrosoftWindows.Client.WebExperience
+    metadata:
+      description: Remove Web Experience AppX package

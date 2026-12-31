@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://aka.ms/dsc/schemas/v3/bundled/config/document.vscode.json
+
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - type: Microsoft.Windows/Registry
+    name: BraveMemorySaver
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: HighEfficiencyModeEnabled
+      valueData:
+        DWord: 1
+    metadata:
+      description: System - Memory - Memory saver
+  - type: Microsoft.Windows/Registry
+    name: BraveMemorySaverMode
+    properties:
+      keyPath: HKLM\SOFTWARE\Policies\BraveSoftware\Brave
+      valueName: MemorySaverModeSavings
+      valueData:
+        DWord: 2
+    metadata:
+      description: System - Memory - Memory saver - Mode
